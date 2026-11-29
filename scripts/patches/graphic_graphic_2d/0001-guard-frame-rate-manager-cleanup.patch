@@ -1,0 +1,15 @@
+diff --git a/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp b/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
+--- a/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
++++ b/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
+@@ -163,7 +163,10 @@ void RSRenderServiceConnection::CleanAll(bool toDelete) noexcept
+     mainThread_->ScheduleTask(
+         [this]() {
+             RS_TRACE_NAME_FMT("CleanHgmEvent %d", remotePid_);
+-            mainThread_->GetFrameRateMgr()->CleanVote(remotePid_);
++            auto frameRateMgr = mainThread_->GetFrameRateMgr();
++            if (frameRateMgr != nullptr) {
++                frameRateMgr->CleanVote(remotePid_);
++            }
+         }).wait();
+     mainThread_->ScheduleTask(
+         [this]() {

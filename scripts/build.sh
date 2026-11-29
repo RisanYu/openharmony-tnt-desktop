@@ -96,6 +96,7 @@ build_x86() {
     fi
     touch "$source/.duo-intel-bsp-applied"
   fi
+  bash "$ROOT/scripts/apply-x86-display-fix.sh" "$source"
   if [[ "${X86_AERO:-0}" == "1" ]]; then
     bash "$ROOT/scripts/apply-aero-overlay.sh" "$source" "$product"
   elif [[ -f "$source/.duo-aero-overlay.sha256" ]]; then
