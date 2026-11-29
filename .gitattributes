@@ -1,0 +1,11 @@
+*.sh text eol=lf
+*.py text eol=lf
+*.ets text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+LICENSE text eol=lf
+NOTICE text eol=lf
+*.png binary
+*.jpg binary

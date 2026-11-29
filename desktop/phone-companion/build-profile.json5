@@ -1,0 +1,26 @@
+{
+  "app": {
+    "products": [
+      {
+        "name": "default",
+        "compileSdkVersion": 11,
+        "compatibleSdkVersion": 11
+      }
+    ],
+    "signingConfigs": []
+  },
+  "modules": [
+    {
+      "name": "phone_companion",
+      "srcPath": "./phone_companion",
+      "targets": [
+        {
+          "name": "default",
+          "applyToProducts": [
+            "default"
+          ]
+        }
+      ]
+    }
+  ]
+}
