@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 桌面归位</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .desktop { position:absolute; left:130px; top:116px; width:1660px; height:814px; border:1px solid rgba(255,255,255,.2); border-radius:18px; overflow:hidden; background:#101114; box-shadow:0 40px 120px rgba(0,0,0,.62); opacity:0; transform:translateY(35px) scale(.985); }
+  body.playing .desktop { animation: reveal 1.2s cubic-bezier(.2,.75,.2,1) forwards; animation-delay:calc(.1s - var(--delta)); }
+  .wall { position:absolute; inset:0; background:url("../assets/tnt-desktop-wallpaper.jpg") center/cover; filter:saturate(.75) brightness(.72); }
+  .wall::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,rgba(0,0,0,.34),transparent 35%,rgba(0,0,0,.3)); }
+  .topbar { position:absolute; left:0; right:0; top:0; height:48px; padding:0 22px; display:flex; align-items:center; justify-content:space-between; background:rgba(8,9,10,.56); backdrop-filter:blur(18px); font-size:14px; letter-spacing:.08em; }
+  .topbar .right { display:flex; gap:22px; color:#d0ccc5; }
+  .search { position:absolute; left:50%; top:78px; width:500px; height:54px; transform:translateX(-50%); border-radius:27px; border:1px solid rgba(255,255,255,.2); background:rgba(12,13,15,.48); backdrop-filter:blur(18px); display:flex; align-items:center; padding:0 24px; gap:15px; color:rgba(255,255,255,.65); }
+  .search .dot { width:15px; height:15px; border:2px solid rgba(255,255,255,.6); border-radius:50%; position:relative; }
+  .search .dot::after { content:""; position:absolute; right:-5px; bottom:-3px; width:7px; height:2px; background:rgba(255,255,255,.6); transform:rotate(45deg); }
+  .apps { position:absolute; left:185px; top:195px; width:780px; display:grid; grid-template-columns:repeat(5,1fr); gap:42px 30px; }
+  .app { text-align:center; font-size:15px; color:#f3f0eb; opacity:0; transform:translateY(16px); }
+  body.playing .app { animation:reveal .7s ease forwards; animation-delay:calc(var(--d) - var(--delta)); }
+  .icon { width:78px; height:78px; margin:0 auto 13px; display:block; }
+  .icon img { display:block; width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 8px 12px rgba(0,0,0,.28)); }
+  .dock { position:absolute; left:50%; bottom:27px; width:600px; height:88px; transform:translateX(-50%); border:1px solid rgba(255,255,255,.18); border-radius:23px; background:rgba(18,19,22,.55); backdrop-filter:blur(24px); display:flex; align-items:center; justify-content:center; gap:18px; }
+  .dock .icon { width:62px; height:62px; margin:0; border-radius:16px; font-size:23px; }
+  .widget { position:absolute; right:82px; top:170px; width:405px; padding:28px; border:1px solid rgba(255,255,255,.15); border-radius:20px; background:rgba(11,12,14,.52); backdrop-filter:blur(22px); opacity:0; }
+  body.playing .widget { animation:reveal .9s ease forwards; animation-delay:calc(7.05s - var(--delta)); }
+  .widget .eyebrow { font-size:13px; } .widget h3 { margin:16px 0 8px; font-size:29px; font-weight:520; } .widget p { margin:0; color:#b9b5ae; font-size:16px; line-height:1.7; }
+  .caption { position:absolute; left:130px; bottom:78px; font-size:17px; letter-spacing:.08em; color:rgba(255,255,255,.72); }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="concrete slow-zoom"></div>
+  <section class="desktop">
+    <div class="wall"></div>
+    <div class="topbar anim" style="--d:.2s"><span>Revolution III</span><span class="right"><span>WORKSPACE</span><span>10:08</span><span>Wi-Fi&nbsp; 87%</span></span></div>
+    <div class="search anim" style="--d:3.35s"><span class="dot"></span><span>搜索应用与文件</span></div>
+    <div class="apps">
+      <div class="app" style="--d:.8s"><div class="icon"><img src="../assets/icons/com.android.launcher3.png" alt="Smartisan 启动器"></div>Smartisan</div><div class="app" style="--d:.95s"><div class="icon"><img src="../assets/icons/com.smartisanos.writer.png" alt="Smartisan 文档"></div>文档</div><div class="app" style="--d:1.1s"><div class="icon"><img src="../assets/icons/com.android.browser.png" alt="Smartisan 浏览器"></div>浏览器</div><div class="app" style="--d:1.25s"><div class="icon"><img src="../assets/icons/com.android.gallery3d.png" alt="Smartisan 相册"></div>相册</div><div class="app" style="--d:1.4s"><div class="icon"><img src="../assets/icons/com.smartisanos.music.png" alt="Smartisan 音乐"></div>音乐</div>
+      <div class="app" style="--d:1.55s"><div class="icon"><img src="../assets/icons/com.smartisanos.voice.png" alt="Smartisan 语音"></div>AI 讨论</div><div class="app" style="--d:1.7s"><div class="icon"><img src="../assets/icons/com.android.settings.png" alt="Smartisan 设置"></div>设置</div><div class="app" style="--d:1.85s"><div class="icon"><img src="../assets/icons/com.smartisanos.ideapills.png" alt="Smartisan 闪念胶囊"></div>闪念胶囊</div><div class="app" style="--d:2s"><div class="icon"><img src="../assets/icons/com.smartisanos.filemanager.png" alt="Smartisan 文件管理"></div>文件</div><div class="app" style="--d:2.15s"><div class="icon"><img src="../assets/icons/com.smartisanos.handinhand.png" alt="Smartisan 一步"></div>一步</div>
+    </div>
+    <aside class="widget"><div class="eyebrow">SYSTEM LAUNCHER</div><h3>应用，从系统服务回到桌面。</h3><p>原生枚举 · 统一搜索 · 系统启动<br>界面结构概念可视化</p></aside>
+    <div class="dock anim" style="--d:3.7s"><div class="icon"><img src="../assets/icons/com.android.launcher3.png" alt=""></div><div class="icon"><img src="../assets/icons/com.smartisanos.writer.png" alt=""></div><div class="icon"><img src="../assets/icons/com.android.browser.png" alt=""></div><div class="icon"><img src="../assets/icons/com.smartisanos.music.png" alt=""></div><div class="icon"><img src="../assets/icons/com.smartisanos.ideapills.png" alt=""></div><div class="icon"><img src="../assets/icons/com.smartisanos.handinhand.png" alt=""></div></div>
+  </section>
+  <p class="caption anim" style="--d:.2s">R2 壁纸 · 原生应用网格 · 搜索 · Dock</p>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <p class="disclaimer anim" style="--d:.2s">界面概念可视化 · 非实机录屏</p>
+  <span class="folio anim" style="--d:.2s">05 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>

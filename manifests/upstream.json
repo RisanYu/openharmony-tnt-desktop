@@ -14,7 +14,7 @@
       "board": "HiHope DAYU200 (RK3568)",
       "manifest": "https://gitee.com/openharmony/manifest.git",
       "manifestFile": "chipsets/dayu200.xml",
-      "revision": "refs/tags/OpenHarmony-v4.1-Release",
+      "revision": "eb9ea591c81e41cefa3dc891038337d24edeb2c4",
       "commit": "eb9ea591c81e41cefa3dc891038337d24edeb2c4",
       "product": "rk3568",
       "images": "out/rk3568/packages/phone/images/*.img"

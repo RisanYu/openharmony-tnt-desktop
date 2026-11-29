@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 诚实的进度</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .heading { position: absolute; left: 130px; top: 174px; }
+  h2 { margin: 22px 0 0; font-size: 72px; letter-spacing: -.02em; }
+  .ledger { position: absolute; left: 130px; top: 354px; width: 1000px; }
+  .row { display: grid; grid-template-columns: 74px 1fr auto; align-items: center; min-height: 124px; border-top: 1px solid var(--line); }
+  .row:last-child { border-bottom: 1px solid var(--line); }
+  .status { font: 500 17px/1 monospace; color: var(--red-bright); letter-spacing: .08em; }
+  .row h3 { margin: 0; font-size: 30px; font-weight: 550; }
+  .row p { grid-column: 2 / 4; margin: -20px 0 26px; color: var(--muted); font-size: 19px; line-height: 1.6; }
+  .tag { grid-column: 3; grid-row: 1; font-size: 18px; color: var(--muted); letter-spacing: .1em; }
+  .roadmap { position: absolute; right: 130px; top: 354px; width: 570px; height: 500px; padding: 42px; border: 1px solid rgba(200,31,45,.5); background: linear-gradient(145deg, rgba(200,31,45,.1), rgba(255,255,255,.015)); }
+  .roadmap .kicker { font: 500 17px/1 monospace; color: var(--red-bright); letter-spacing: .14em; }
+  .roadmap strong { display: block; margin-top: 26px; font-size: 102px; line-height: 1; letter-spacing: -.06em; }
+  .roadmap strong span { font-size: 30px; margin-left: 12px; color: var(--muted); letter-spacing: 0; }
+  .roadmap h3 { margin: 26px 0 18px; font-size: 28px; font-weight: 600; }
+  .roadmap p { margin: 0; color: var(--muted); font-size: 21px; line-height: 1.9; }
+  .strike { display: inline-block; margin-top: 24px; padding: 8px 14px; border: 1px solid var(--red); color: var(--paper); font-size: 18px; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="corner anim" style="--d:.2s"><img src="../assets/smartisan-mark.png" alt="Smartisan 标记"><span>PROGRESS / WITHOUT OVERCLAIM</span></div>
+  <header class="heading">
+    <div class="eyebrow anim" style="--d:.3s">边界，同样值得被看见</div>
+    <h2 class="wipe" style="--d:.6s">完成一项，记录一项。</h2>
+  </header>
+  <section class="ledger">
+    <div class="row anim" style="--d:1.5s"><span class="status">CODE</span><h3>启动器与原生能力</h3><span class="tag">仓库可核查</span><p>桌面、应用枚举、任务调度、闪念胶囊</p></div>
+    <div class="row anim" style="--d:2.8s"><span class="status">NEXT</span><h3>真实运行验证</h3><span class="tag">待捕获</span><p>x86_64 与 RK3568 分别验证，不互相代替</p></div>
+    <div class="row anim" style="--d:4.5s"><span class="status">CHECK</span><h3>静态检查</h3><span class="tag">不等于实机</span><p>用于确认结构、服务调用与资产边界</p></div>
+  </section>
+  <aside class="roadmap anim" style="--d:6.1s">
+    <span class="kicker">PROJECT ROADMAP</span>
+    <strong>100<span>项规划</span></strong>
+    <h3>不是一百项已完成</h3>
+    <p class="anim" style="--d:9.9s">分布式协作、跨应用拖放、<br>无线 TNT 跨设备能力，仍在路线图中。</p>
+    <span class="strike anim" style="--d:6.8s">规划 ≠ 交付</span>
+  </aside>
+  <p class="disclaimer">本地研究进度声明 · 不宣称尚未完成的路线图能力</p>
+  <span class="folio">07 / 09</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>

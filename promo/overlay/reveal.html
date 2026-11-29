@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 揭示</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .wallpaper { filter:saturate(.55) contrast(1.15) brightness(.4); }
+  .wallpaper::after { background:linear-gradient(90deg,rgba(4,4,5,.94),rgba(4,4,5,.35) 65%,rgba(4,4,5,.75)),linear-gradient(0deg,#050506,transparent 70%); }
+  .content { position:absolute; left:150px; top:264px; width:1500px; }
+  .mark { width:92px; height:92px; object-fit:contain; }
+  h1 { margin:30px 0 0; font-size:150px; line-height:.95; letter-spacing:-.055em; font-weight:720; }
+  h1 span { color:var(--red-bright); }
+  .platform { margin-top:34px; font:500 20px/1 monospace; letter-spacing:.26em; color:var(--muted); }
+  .beam { position:absolute; top:-120px; bottom:-120px; width:130px; background:linear-gradient(90deg,transparent,rgba(240,68,79,.34),transparent); filter:blur(8px); }
+  .facts { position:absolute; left:150px; bottom:156px; display:flex; gap:54px; }
+  .fact { padding-left:18px; border-left:2px solid var(--red); font-size:21px; letter-spacing:.04em; }
+  .fact small { display:block; margin-bottom:7px; color:var(--muted); font:12px/1 monospace; letter-spacing:.2em; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="wallpaper slow-zoom"></div>
+  <div class="beam sweep" style="--d:.1s"></div>
+  <section class="content">
+    <img class="mark fade-only" style="--d:.3s" src="../assets/smartisan-mark.png" alt="Smartisan 标记">
+    <h1 class="wipe" style="--d:.6s">Revolution <span>III</span></h1>
+    <div class="platform anim" style="--d:1.3s">NATIVE OPENHARMONY · 4.1 RELEASE / API 11</div>
+  </section>
+  <div class="facts">
+    <div class="fact anim" style="--d:3.8s"><small>NOT</small>不是 Android 应用</div>
+    <div class="fact anim" style="--d:4.3s"><small>NOT</small>不是 Smartisan OS 移植</div>
+    <div class="fact anim" style="--d:4.8s"><small>NOT</small>不把固件包装成成品</div>
+  </div>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <p class="disclaimer anim" style="--d:.2s">原生桌面研究 · 非官方个人本地项目</p>
+  <span class="folio anim" style="--d:.2s">04 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>

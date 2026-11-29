@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 工作站之问</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .headline { position: absolute; left: 150px; top: 170px; width: 1100px; }
+  h1 { margin: 24px 0 0; font-size: 76px; line-height: 1.16; font-weight: 520; letter-spacing: .02em; }
+  h1 span { color: var(--red-bright); }
+  .field { position: absolute; left: 110px; right: 110px; top: 540px; height: 330px; perspective: 900px; }
+  .window { position: absolute; width: 330px; height: 190px; border: 1px solid rgba(255,255,255,.13); border-radius: 7px; background: linear-gradient(145deg,rgba(41,44,48,.95),rgba(12,13,15,.98)); box-shadow: 0 22px 60px rgba(0,0,0,.45); transform: translate(var(--x),var(--y)) rotate(var(--r)); overflow: hidden; }
+  .window::before { content:""; display:block; height: 30px; border-bottom:1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.025); }
+  .window::after { content:""; position:absolute; left:24px; right:24px; top:58px; height:8px; background:rgba(255,255,255,.15); box-shadow:0 24px 0 rgba(255,255,255,.08),0 48px 0 rgba(255,255,255,.12),0 72px 0 rgba(255,255,255,.07); }
+  .w1 { left: 210px; top: 20px; --x:-60px; --y:15px; --r:-7deg; }
+  .w2 { left: 640px; top: 85px; --x:40px; --y:-25px; --r:4deg; }
+  .w3 { right: 180px; top: 20px; --x:85px; --y:40px; --r:8deg; }
+  .w4 { left: 350px; bottom: 0; --x:-20px; --y:45px; --r:3deg; }
+  .w5 { right: 400px; bottom: -8px; --x:30px; --y:60px; --r:-5deg; }
+  body.playing .window { animation: appear .9s ease forwards, gather 2s cubic-bezier(.5,0,.15,1) forwards; animation-delay: calc(var(--d) - var(--delta)), calc(2.9s - var(--delta)); }
+  .desk { position: absolute; left: 50%; top: 50%; width: 660px; height: 245px; transform: translate(-50%,-45%) scale(.88); border: 1px solid rgba(240,68,79,.5); border-radius: 18px; background: radial-gradient(ellipse at center,rgba(200,31,45,.16),rgba(8,8,9,.98) 68%); box-shadow: 0 0 90px rgba(200,31,45,.18); opacity: 0; }
+  body.playing .desk { animation: desk-in 1.7s cubic-bezier(.2,.75,.2,1) forwards; animation-delay: calc(2.9s - var(--delta)); }
+  .desk .label { position: absolute; left: 36px; top: 30px; font: 500 16px/1 monospace; letter-spacing: .22em; color: var(--red-bright); }
+  .desk .task { position: absolute; left: 36px; bottom: 30px; font-size: 31px; letter-spacing: .08em; }
+  .orbit { position: absolute; inset: -30px; border: 1px solid rgba(240,68,79,.15); border-radius: 50%; }
+  @keyframes appear { from { opacity:0; } to { opacity:1; } }
+  @keyframes gather { to { transform: translate(0,0) rotate(0) scale(.25); opacity:0; } }
+  @keyframes desk-in { from { opacity:0; transform:translate(-50%,-45%) scale(.82); } to { opacity:1; transform:translate(-50%,-45%) scale(1); } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="concrete slow-zoom"></div>
+  <header class="headline">
+    <div class="eyebrow anim" style="--d:.1s">THE WORKSTATION QUESTION</div>
+    <h1 class="wipe" style="--d:.2s">不是更快。<br>是让事情<span>回到手边。</span></h1>
+  </header>
+  <section class="field">
+    <div class="window w1 fade-only" style="--d:.2s"></div><div class="window w2 fade-only" style="--d:.4s"></div><div class="window w3 fade-only" style="--d:.6s"></div><div class="window w4 fade-only" style="--d:.8s"></div><div class="window w5 fade-only" style="--d:1s"></div>
+    <div class="desk"><div class="orbit"></div><span class="label">ONE WORKSPACE</span><span class="task">任务 · 应用 · 念头</span></div>
+  </section>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <p class="disclaimer anim" style="--d:.2s">界面概念可视化 · 非实机录屏</p>
+  <span class="folio anim" style="--d:.2s">02 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>

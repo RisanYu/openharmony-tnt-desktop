@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · AI 侧边栏</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .wallpaper { filter:blur(3px) saturate(.5) brightness(.36); transform:scale(1.04); }
+  .toolbar { position:absolute; right:36px; top:330px; width:74px; height:300px; border-radius:37px; border:1px solid rgba(255,255,255,.18); background:rgba(10,11,13,.6); backdrop-filter:blur(20px); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px; }
+  .toolbar span { width:20px; height:20px; border:2px solid #d4d0c9; border-radius:5px; } .toolbar span:nth-child(2) { border-radius:50%; border-color:var(--red-bright); } .toolbar span:nth-child(3) { height:26px; }
+  .side { position:absolute; right:128px; top:102px; width:700px; height:866px; border:1px solid rgba(255,255,255,.2); border-radius:24px; background:linear-gradient(145deg,rgba(28,30,34,.88),rgba(8,9,11,.94)); backdrop-filter:blur(34px); box-shadow:-30px 20px 100px rgba(0,0,0,.5); overflow:hidden; opacity:0; transform:translateX(180px); }
+  body.playing .side { animation:side-in 1.25s cubic-bezier(.16,.8,.2,1) forwards; animation-delay:calc(.1s - var(--delta)); }
+  .side header { height:86px; padding:0 32px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+  .side h2 { margin:0; font-size:27px; font-weight:550; } .side header small { color:var(--muted); font:11px/1 monospace; letter-spacing:.18em; }
+  .modes { position:absolute; right:28px; top:106px; display:flex; padding:4px; border-radius:11px; background:rgba(255,255,255,.055); }
+  .modes span { padding:9px 17px; font-size:14px; color:var(--muted); border-radius:8px; } .modes .on { background:#3a3d42; color:#fff; }
+  .messages { position:absolute; left:32px; right:32px; top:178px; }
+  .bubble { padding:20px 22px; border-radius:15px; font-size:18px; line-height:1.75; margin-bottom:18px; opacity:0; }
+  body.playing .bubble { animation:reveal .75s ease forwards; animation-delay:calc(var(--d) - var(--delta)); }
+  .user { margin-left:90px; background:rgba(200,31,45,.23); border:1px solid rgba(240,68,79,.24); }
+  .ai { margin-right:38px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.07); color:#ddd8d0; }
+  .ai strong { color:var(--red-bright); font-weight:550; }
+  .context { position:absolute; left:32px; right:32px; bottom:172px; padding:18px 20px; border:1px solid var(--line); border-radius:13px; background:rgba(0,0,0,.15); }
+  .context .eyebrow { font-size:12px; margin-bottom:15px; } .chips { display:flex; gap:10px; flex-wrap:wrap; } .chips span { padding:8px 12px; border-radius:7px; background:rgba(255,255,255,.06); color:#c7c2ba; font:12px/1 monospace; }
+  .composer { position:absolute; left:28px; right:28px; bottom:28px; height:112px; border:1px solid rgba(255,255,255,.16); border-radius:17px; background:rgba(255,255,255,.04); padding:18px 20px; }
+  .placeholder { color:#777b80; font-size:16px; } .composer footer { position:absolute; left:20px; right:20px; bottom:15px; display:flex; justify-content:space-between; color:#8e9297; font:11px/1 monospace; letter-spacing:.1em; }
+  .mic { display:inline-block; width:9px; height:14px; border:1px solid var(--red-bright); border-radius:6px; margin-right:8px; vertical-align:-2px; }
+  .voice { position:absolute; left:400px; top:112px; width:170px; height:38px; display:flex; align-items:center; justify-content:center; gap:5px; opacity:0; }
+  body.playing .voice { animation:reveal .8s ease forwards; animation-delay:calc(6.11s - var(--delta)); }
+  .voice i { width:4px; max-height:32px; height:var(--h); border-radius:4px; background:linear-gradient(#f0444f,#7d1420); animation:wave 1.1s ease-in-out infinite alternate; animation-delay:var(--w); }
+  @keyframes side-in { to { opacity:1; transform:translateX(0); } } @keyframes wave { to { transform:scaleY(.35); opacity:.5; } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="wallpaper"></div>
+  <div class="toolbar anim" style="--d:.2s"><span></span><span></span><span></span></div>
+  <aside class="side">
+    <header><h2>AI 讨论</h2><small>CLOUD / ON-DEVICE KEY</small></header>
+    <div class="modes anim" style="--d:3.4s"><span>键盘</span><span class="on">实时语音</span></div>
+    <div class="messages"><div class="bubble user" style="--d:.5s">这个项目下一步该怎么推进？</div><div class="bubble ai" style="--d:1.1s">我会先读取你授权的工作区上下文，再给出可执行的下一步。</div><div class="bubble user" style="--d:6.2s">先看当前状态。</div><div class="bubble ai" style="--d:6.6s"><strong>首席技术官建议：</strong><br>先验证关键路径，再收敛实现。下一步执行代码应以真实测试结果为准。</div></div>
+    <div class="voice"><i style="--h:24px;--w:0s"></i><i style="--h:48px;--w:.1s"></i><i style="--h:82px;--w:.2s"></i><i style="--h:108px;--w:.3s"></i><i style="--h:68px;--w:.4s"></i><i style="--h:96px;--w:.5s"></i><i style="--h:54px;--w:.6s"></i><i style="--h:88px;--w:.7s"></i><i style="--h:38px;--w:.8s"></i><i style="--h:64px;--w:.9s"></i><i style="--h:30px;--w:1s"></i></div>
+    <div class="context anim" style="--d:11s"><div class="eyebrow">AUTHORIZED WORKSPACE CONTEXT</div><div class="chips"><span>git status</span><span>recent commits</span><span>README.md</span><span>密钥已脱敏</span></div></div>
+    <div class="composer anim" style="--d:3.7s"><div class="placeholder">继续讨论，或按住说话…</div><footer><span>API · https://provider.example/v1</span><span><i class="mic"></i>VOICE READY</span></footer></div>
+  </aside>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <p class="disclaimer anim" style="--d:.2s">界面概念可视化 · API 地址为占位符</p>
+  <span class="folio anim" style="--d:.2s">07 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>
