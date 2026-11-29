@@ -115,14 +115,14 @@ export function encodeCrossDeviceJson(message: CrossDeviceMessage): ArrayBuffer 
 }
 
 export function encodeCrossDeviceBinary(data: ArrayBuffer): ArrayBuffer {
-  const bytes = new util.TextEncoder('utf-8').encode(data);
+  const bytes = new Uint8Array(data);
   if (bytes.length > CROSS_DEVICE_MAX_CHUNK_BYTES) {
     throw new Error('无线 TNT 文件分块超过大小限制');
   }
   const output = new Uint8Array(5 + bytes.length);
   output[0] = 2;
   new DataView(output.buffer).setUint32(1, bytes.length, false);
-  output.set(data, 5);
+  output.set(bytes, 5);
   return output.buffer;
 }
 

@@ -43,6 +43,6 @@ if [ ! -r "$HVIGOR_WRAPPER_SCRIPT" ];then
 	fail "ERROR: Couldn't find hvigor/hvigor-wrapper.js in ${HVIGOR_APP_HOME}"
 fi
 
-# start hvigor-wrapper.js
+# start hvigor-wrapper script
 exec "${EXECUTABLE_NODE}" \
 	"${HVIGOR_WRAPPER_SCRIPT}" "$@"

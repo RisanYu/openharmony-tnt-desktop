@@ -12,7 +12,7 @@ verify_directory() {
     exit 1
   fi
   if [[ ! -f "$directory/SHA256SUMS" ]]; then
-    printf 'Missing checksums: %s\n' "$directory/SHA256SUMS" >&2
+    printf 'Missing checksums: %s\n' "$directory" >&2
     exit 1
   fi
   (cd "$directory" && sha256sum -c SHA256SUMS)
@@ -28,7 +28,7 @@ verify_directory() {
       exit 1
     }
     [[ -f "$directory/$name" ]] || {
-      printf 'Checksum references a missing image: %s\n' "$directory" "$name" >&2
+      printf 'Checksum references a missing image: %s\n' "$directory" >&2
       exit 1
     }
     checksummed_images["$name"]=1

@@ -105,7 +105,7 @@ try {
 
     Write-Host "Booting $Image"
     Write-Host "Serial log: $serialLog"
-    Write-Host "QMP endpoint: tcp://127.0.0.1:$QmpPort"
+    Write-Host "QMP endpoint: tcp:127.0.0.1:$QmpPort"
     & $Qemu @arguments
     if ($LASTEXITCODE -ne 0) {
         throw "QEMU exited with code $LASTEXITCODE"
