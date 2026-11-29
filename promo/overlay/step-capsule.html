@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 一步与闪念</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .wallpaper { filter:saturate(.55) brightness(.42); }
+  .panel { position:absolute; left:150px; top:142px; width:1120px; height:748px; border:1px solid rgba(255,255,255,.17); border-radius:22px; background:rgba(10,11,13,.78); backdrop-filter:blur(26px); box-shadow:0 35px 100px rgba(0,0,0,.5); overflow:hidden; }
+  .panel header { height:78px; padding:0 34px; display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); }
+  .panel h2 { margin:0; font-size:29px; font-weight:550; letter-spacing:.08em; } .panel header span { color:var(--muted); font:13px/1 monospace; letter-spacing:.18em; }
+  .missions { position:absolute; left:38px; top:112px; width:1044px; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+  .mission { height:245px; border:1px solid rgba(255,255,255,.12); border-radius:14px; background:linear-gradient(145deg,#22262b,#101214); padding:22px; position:relative; opacity:0; }
+  body.playing .mission { animation:reveal .8s ease forwards; animation-delay:calc(var(--d) - var(--delta)); }
+  .mission .bar { width:46px; height:46px; border-radius:12px; background:var(--red); display:grid; place-items:center; font-size:19px; font-weight:650; }
+  .mission h3 { margin:20px 0 8px; font-size:22px; font-weight:520; } .mission p { margin:0; color:var(--muted); font-size:14px; }
+  .mission .state { position:absolute; right:20px; top:22px; width:10px; height:10px; border-radius:50%; background:#68bd8b; box-shadow:0 0 14px #68bd8b; }
+  .mission.active { border-color:rgba(240,68,79,.7); box-shadow:0 0 0 1px rgba(240,68,79,.2),0 0 42px rgba(200,31,45,.13); }
+  .mission.active::after { content:"FOREGROUND"; position:absolute; left:22px; bottom:20px; color:var(--red-bright); font:11px/1 monospace; letter-spacing:.18em; }
+  .actions { position:absolute; left:38px; bottom:42px; display:flex; gap:18px; }
+  .action { padding:14px 25px; border-radius:9px; border:1px solid var(--line); color:#d6d1c9; font-size:16px; }
+  .action.primary { background:var(--red); border-color:var(--red); color:white; }
+  .capsule { position:absolute; right:125px; top:265px; width:460px; height:112px; border-radius:56px; border:1px solid rgba(240,68,79,.65); background:linear-gradient(120deg,rgba(133,16,27,.97),rgba(27,8,11,.97)); box-shadow:0 20px 70px rgba(0,0,0,.5),0 0 45px rgba(200,31,45,.17); display:flex; align-items:center; padding:0 36px; gap:24px; opacity:0; transform:translateX(180px); }
+  body.playing .capsule { animation:capsule-in 1.2s cubic-bezier(.16,.8,.2,1) forwards; animation-delay:calc(10.75s - var(--delta)); }
+  .capsule .spark { font-size:35px; color:#ff7b83; } .capsule strong { display:block; font-size:23px; font-weight:550; } .capsule small { display:block; margin-top:8px; color:#d9a5a8; font-size:14px; letter-spacing:.06em; }
+  .note { position:absolute; right:150px; top:405px; width:410px; color:var(--muted); font-size:18px; line-height:1.8; }
+  @keyframes capsule-in { to { opacity:1; transform:translateX(0); } }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="wallpaper slow-zoom"></div>
+  <section class="panel anim" style="--d:.1s">
+    <header><h2>一步 · 台前调度</h2><span>MISSION MANAGER</span></header>
+    <div class="missions">
+      <article class="mission" style="--d:.5s"><div class="bar">文</div><span class="state"></span><h3>项目文档</h3><p>README.md<br>已打开 12 分钟</p></article>
+      <article class="mission active" style="--d:3.2s"><div class="bar">AI</div><span class="state"></span><h3>AI 讨论</h3><p>下一步执行代码<br>正在前台</p></article>
+      <article class="mission" style="--d:3.6s"><div class="bar">浏览</div><span class="state"></span><h3>技术资料</h3><p>OpenHarmony 文档<br>后台任务</p></article>
+    </div>
+    <div class="actions anim" style="--d:6.7s"><span class="action primary">恢复前台</span><span class="action">结束后台</span><span class="action">锁定任务</span></div>
+  </section>
+  <aside class="capsule"><span class="spark">✦</span><span><strong>把下一步写进代码</strong><small>闪念胶囊 · 已保存在本地</small></span></aside>
+  <p class="note anim" style="--d:11.3s">转瞬即逝的念头，<br>留在屏幕边缘，也留在本地。</p>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <p class="disclaimer anim" style="--d:.2s">界面概念可视化 · 非实机录屏</p>
+  <span class="folio anim" style="--d:.2s">06 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>

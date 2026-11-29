@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 继续向前</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .wallpaper { filter:saturate(.58) contrast(1.1) brightness(.46); }
+  .wallpaper::after { background:linear-gradient(90deg,rgba(5,5,6,.97),rgba(5,5,6,.75) 56%,rgba(5,5,6,.25)),linear-gradient(0deg,rgba(5,5,6,.9),transparent 65%); }
+  .roadmap { position:absolute; left:130px; top:160px; width:710px; }
+  .roadmap h2 { margin:20px 0 34px; font-size:45px; font-weight:520; letter-spacing:.02em; }
+  .item { display:flex; align-items:center; gap:18px; padding:17px 0; border-bottom:1px solid var(--line); font-size:21px; opacity:0; }
+  body.playing .item { animation:reveal .8s ease forwards; animation-delay:calc(var(--d) - var(--delta)); }
+  .check { width:20px; height:20px; border:1px solid #73777b; border-radius:50%; display:grid; place-items:center; font-size:12px; color:#161719; }
+  .done .check { background:#b8b3aa; border-color:#b8b3aa; } .pending .check { border-style:dashed; } .item small { margin-left:auto; color:var(--muted); font:11px/1 monospace; letter-spacing:.12em; }
+  .closing { position:absolute; right:150px; top:310px; width:850px; text-align:right; }
+  .closing .mark { width:88px; height:88px; object-fit:contain; }
+  .closing h2 { margin:30px 0 0; font-size:87px; line-height:1.08; letter-spacing:-.035em; font-weight:700; } .closing h2 span { color:var(--red-bright); }
+  .closing p { margin:30px 0 0; color:#c5c0b8; font-size:22px; letter-spacing:.12em; }
+  .notice { position:absolute; left:130px; right:130px; bottom:112px; padding-top:22px; border-top:1px solid var(--line); display:flex; justify-content:space-between; gap:30px; color:var(--muted); font-size:16px; line-height:1.7; }
+  .notice strong { color:var(--paper); font-weight:550; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="wallpaper slow-zoom"></div>
+  <section class="roadmap">
+    <div class="eyebrow anim" style="--d:.1s">WHAT IS REAL · WHAT COMES NEXT</div>
+    <h2 class="wipe" style="--d:.2s">清楚边界，才能继续向前。</h2>
+    <div class="item done" style="--d:.6s"><span class="check">✓</span>原生桌面与启动服务<small>IMPLEMENTED</small></div>
+    <div class="item done" style="--d:1s"><span class="check">✓</span>一步调度与闪念胶囊<small>IMPLEMENTED</small></div>
+    <div class="item done" style="--d:1.4s"><span class="check">✓</span>AI 侧边栏与云端 API<small>IMPLEMENTED</small></div>
+    <div class="item pending" style="--d:3.7s"><span class="check"></span>分布式协作与跨应用拖放<small>ROADMAP</small></div>
+    <div class="item pending" style="--d:4.1s"><span class="check"></span>无线跨设备与手机应用访问<small>ROADMAP</small></div>
+    <div class="item pending" style="--d:8.9s"><span class="check"></span>物理硬件与生态验收<small>VALIDATION</small></div>
+  </section>
+  <section class="closing">
+    <img class="mark fade-only" style="--d:13.2s" src="../assets/smartisan-mark.png" alt="Smartisan 标记">
+    <h2 class="wipe" style="--d:13.2s">让工作台的想象<br><span>继续向前。</span></h2>
+    <p class="anim" style="--d:14.2s">REVOLUTION III · NATIVE OPENHARMONY</p>
+  </section>
+  <footer class="notice anim" style="--d:13.8s"><span><strong>非官方个人本地研究</strong><br>不代表 Smartisan、锤子或 OpenHarmony 官方立场</span><span>Smartisan 标记与 R2 壁纸版权归原权利人<br>仅用于本地研究，不表示获得官方背书</span></footer>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <span class="folio anim" style="--d:.2s">09 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>

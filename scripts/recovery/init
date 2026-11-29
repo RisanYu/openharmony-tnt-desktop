@@ -1,0 +1,76 @@
+#!/busybox sh
+export PATH=/bin:/sbin:/usr/bin:/usr/sbin:/usr/local/bin
+/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev
+mkdir -p /dev/pts /mnt/root
+mount -t devpts devpts /dev/pts
+MODULE_ROOT=/usr/lib/modules/$(uname -r)/kernel
+if [ -f /loop.ko.xz ]; then
+  xz -dc /loop.ko.xz > /tmp/loop.ko
+  insmod /tmp/loop.ko
+fi
+for module in lib/libcrc32c lib/crc16 fs/mbcache fs/jbd2/jbd2; do
+  if [ -f "$MODULE_ROOT/$module.ko.xz" ]; then
+    xz -dc "$MODULE_ROOT/$module.ko.xz" > "/tmp/$(basename "$module").ko"
+    insmod "/tmp/$(basename "$module").ko"
+  fi
+done
+if [ -f /jbd2.ko.xz ]; then
+  xz -dc /jbd2.ko.xz > /tmp/jbd2.ko
+  insmod /tmp/jbd2.ko
+fi
+if [ -f /ext4.ko.xz ]; then
+  xz -dc /ext4.ko.xz > /tmp/ext4.ko
+  insmod /tmp/ext4.ko
+fi
+for module in drivers/block/virtio_blk drivers/net/virtio_net; do
+  if [ -f "$MODULE_ROOT/$module.ko.xz" ]; then
+    xz -dc "$MODULE_ROOT/$module.ko.xz" > "/tmp/$(basename "$module").ko"
+    insmod "/tmp/$(basename "$module").ko"
+  fi
+done
+if [ -f /failover.ko.xz ]; then
+  xz -dc /failover.ko.xz > /tmp/failover.ko
+  insmod /tmp/failover.ko
+fi
+if [ -f /net_failover.ko.xz ]; then
+  xz -dc /net_failover.ko.xz > /tmp/net_failover.ko
+  insmod /tmp/net_failover.ko
+fi
+if [ -f /virtio_net.ko.xz ]; then
+  xz -dc /virtio_net.ko.xz > /tmp/virtio_net.ko
+  insmod /tmp/virtio_net.ko
+fi
+sleep 2
+echo "RECOVERY DEVICES"
+ls -l /dev/sd* /dev/vd* 2>/dev/null
+ROOT_DEV=
+for candidate in /dev/vda /dev/sda /dev/vda1 /dev/sda1; do
+  if [ -b "$candidate" ]; then
+    if mount -o rw "$candidate" /mnt/root 2>/dev/null; then
+      ROOT_DEV="$candidate"
+      break
+    fi
+  fi
+done
+if [ -z "$ROOT_DEV" ]; then
+  echo "RECOVERY FAILED: no mountable root device"
+  poweroff -f
+fi
+echo "RECOVERY ROOT: $ROOT_DEV"
+mount --bind /proc /mnt/root/proc
+mount --bind /sys /mnt/root/sys
+mount --bind /dev /mnt/root/dev
+mount --bind /dev/pts /mnt/root/dev/pts
+cp /recovery.sh /mnt/root/tmp/recovery.sh
+mkdir -p /mnt/root/tmp/revolution-payload
+cp -a /recovery-payload/. /mnt/root/tmp/revolution-payload/
+if grep -q 'revolution3_mode=package' /proc/cmdline; then
+  cp /package.sh /mnt/root/tmp/recovery.sh
+fi
+chmod 755 /mnt/root/tmp/recovery.sh
+chroot /mnt/root /bin/bash /tmp/recovery.sh
+sync
+poweroff -f

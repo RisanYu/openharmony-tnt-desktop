@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 原生双架构</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .heading { position:absolute; left:150px; top:145px; } h1 { margin:22px 0 0; font-size:64px; line-height:1.14; font-weight:520; }
+  .base { position:absolute; left:50%; top:355px; width:660px; height:200px; transform:translateX(-50%); border:1px solid rgba(240,68,79,.55); border-radius:22px; background:radial-gradient(ellipse at 50% 0,rgba(200,31,45,.23),rgba(10,11,13,.96) 70%); box-shadow:0 0 90px rgba(200,31,45,.12); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .base small { color:var(--red-bright); font:12px/1 monospace; letter-spacing:.24em; } .base strong { margin-top:18px; font-size:42px; letter-spacing:.03em; font-weight:580; } .base span { margin-top:12px; color:var(--muted); font:14px/1 monospace; letter-spacing:.16em; }
+  .branch { position:absolute; top:545px; width:520px; height:270px; border-top:1px solid var(--line); padding:38px 40px; background:linear-gradient(180deg,rgba(255,255,255,.035),transparent); opacity:0; }
+  .branch.left { left:150px; } .branch.right { right:150px; }
+  body.playing .branch { animation:reveal 1s ease forwards; animation-delay:calc(var(--d) - var(--delta)); }
+  .branch::before { content:""; position:absolute; top:-46px; width:1px; height:46px; background:var(--line); } .branch.left::before { right:0; transform:rotate(-35deg); transform-origin:bottom; } .branch.right::before { left:0; transform:rotate(35deg); transform-origin:bottom; }
+  .branch .arch { font:500 42px/1 monospace; letter-spacing:-.03em; } .branch h2 { margin:18px 0 10px; font-size:27px; font-weight:520; } .branch p { margin:0; color:var(--muted); font-size:17px; line-height:1.7; }
+  .tag { display:inline-block; margin-top:22px; padding:8px 12px; border:1px solid rgba(240,68,79,.35); border-radius:5px; color:#e27a81; font:11px/1 monospace; letter-spacing:.15em; }
+  .verify { position:absolute; left:150px; right:150px; bottom:120px; padding-top:24px; border-top:1px solid var(--line); display:flex; align-items:center; gap:18px; color:#c9c4bc; font-size:20px; letter-spacing:.04em; }
+  .verify .warn { width:13px; height:13px; border:1px solid var(--red-bright); transform:rotate(45deg); box-shadow:0 0 16px rgba(240,68,79,.3); }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="concrete slow-zoom"></div>
+  <header class="heading"><div class="eyebrow anim" style="--d:.1s">ONE DESKTOP LANGUAGE · TWO NATIVE PATHS</div><h1 class="wipe" style="--d:.2s">同一张工作台。<br>两种原生硬件路径。</h1></header>
+  <section class="base anim" style="--d:.5s"><small>SHARED DESKTOP LANGUAGE</small><strong>OpenHarmony</strong><span>4.1 RELEASE · API 11 · ARKTS / ARKUI</span></section>
+  <section class="branch left" style="--d:3.8s"><div class="arch">x86_64</div><h2>工作站路径</h2><p>Intel 平台 · 原生桌面与启动服务<br>驱动兼容持续验证</p><span class="tag anim" style="--d:9.5s">PROJECT AERO · DELL XPS 13</span></section>
+  <section class="branch right" style="--d:4.2s"><div class="arch">RK3568</div><h2>开发板路径</h2><p>ARM64 · 原生桌面与启动服务<br>面向触控与边缘设备</p><span class="tag anim" style="--d:4.7s">ARM64 · NATIVE BUILD</span></section>
+  <div class="verify anim" style="--d:14.5s"><span class="warn"></span><span>静态检查不能替代真机验证。硬件验收，仍是不可跳过的一步。</span></div>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <p class="disclaimer anim" style="--d:.2s">架构概念可视化 · 真机兼容性待验证</p>
+  <span class="folio anim" style="--d:.2s">08 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>

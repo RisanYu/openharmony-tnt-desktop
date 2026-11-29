@@ -1,0 +1,30 @@
+import("//build/ohos.gni")
+
+ohos_prebuilt_etc("iwlwifi-7260-17.ucode") {
+  source = "wifi/iwlwifi-7260-17.ucode"
+  module_install_dir = "lib/firmware"
+  part_name = "adl_products"
+  install_images = [ "ramdisk", "system" ]
+}
+
+ohos_prebuilt_etc("iwlwifi-7265-17.ucode") {
+  source = "wifi/iwlwifi-7265-17.ucode"
+  module_install_dir = "lib/firmware"
+  part_name = "adl_products"
+  install_images = [ "ramdisk", "system" ]
+}
+
+ohos_prebuilt_etc("brcmfmac43241b4-sdio.bin") {
+  source = "brcm/brcmfmac43241b4-sdio.bin"
+  module_install_dir = "lib/firmware/brcm"
+  part_name = "adl_products"
+  install_images = [ "ramdisk", "system" ]
+}
+
+group("aero_firmware") {
+  deps = [
+    ":iwlwifi-7260-17.ucode",
+    ":iwlwifi-7265-17.ucode",
+    ":brcmfmac43241b4-sdio.bin",
+  ]
+}

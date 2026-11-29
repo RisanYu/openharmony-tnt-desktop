@@ -1,0 +1,16 @@
+.work/
+.research/
+vibe_images/
+dist/
+__pycache__/
+*.pyc
+desktop/standalone-launcher/signature/
+desktop/standalone-launcher/build/
+desktop/standalone-launcher/pad_launcher/build/
+desktop/standalone-launcher/node_modules/
+desktop/standalone-launcher/oh_modules/
+desktop/standalone-launcher/.hvigor/
+promo/audio/*.mp3
+promo/videos/
+promo/out/
+promo/diag/

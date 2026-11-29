@@ -1,0 +1,12 @@
+{
+  "app": {
+    "bundleName": "com.revolutioniii.phone",
+    "vendor": "revolutioniii",
+    "versionCode": 1000000,
+    "versionName": "1.0.0",
+    "icon": "$media:icon",
+    "label": "$string:app_name",
+    "minAPIVersion": 11,
+    "targetAPIVersion": 11
+  }
+}

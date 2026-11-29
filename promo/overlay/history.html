@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 计算简史</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .heading { position: absolute; left: 130px; top: 128px; }
+  h2 { margin: 20px 0 0; font-size: 58px; font-weight: 520; letter-spacing: .02em; }
+  .timeline { position: absolute; left: 110px; right: 110px; top: 342px; height: 500px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 26px; }
+  .artifact { position: relative; height: 100%; border-top: 1px solid var(--line); opacity: 0; transform: translateY(28px); }
+  body.playing .artifact { animation: reveal 1s cubic-bezier(.2,.75,.2,1) forwards; animation-delay: calc(var(--d) - var(--delta)); }
+  .year { position: absolute; top: 26px; left: 4px; font: 500 18px/1 monospace; letter-spacing: .16em; color: var(--red-bright); }
+  .name { position: absolute; top: 60px; left: 4px; font-size: 24px; letter-spacing: .04em; }
+  .stage-box { position: absolute; left: 50%; top: 176px; width: 240px; height: 190px; transform: translateX(-50%); }
+  .pedestal { position: absolute; left: 50%; bottom: 0; width: 210px; height: 64px; transform: translateX(-50%); background: linear-gradient(180deg,#24272a,#0c0d0e); border: 1px solid rgba(255,255,255,.08); }
+  .device { position: absolute; left: 50%; bottom: 62px; transform: translateX(-50%); background: linear-gradient(135deg,#3b3f43,#111315 70%); border: 1px solid rgba(255,255,255,.13); box-shadow: 0 22px 50px rgba(0,0,0,.55); }
+  .room { width: 174px; height: 116px; }
+  .room::before { content: ""; position: absolute; inset: 14px; background: repeating-linear-gradient(90deg,#0a0b0c 0 7px,#202327 7px 9px); border: 2px solid #4a4f53; }
+  .alto { width: 126px; height: 142px; }
+  .alto::before { content: ""; position: absolute; left: 14px; top: 14px; width: 82px; height: 74px; background: #9ba7a8; box-shadow: inset 0 0 24px rgba(255,255,255,.28); }
+  .alto::after { content: ""; position: absolute; left: 102px; top: 20px; width: 8px; height: 104px; background: #555b60; }
+  .apple { width: 118px; height: 126px; border-radius: 8px 8px 4px 4px; }
+  .apple::before { content: ""; position: absolute; left: 14px; top: 12px; width: 82px; height: 66px; border-radius: 5px; background: #151a1b; border: 3px solid #70777a; }
+  .apple::after { content: ""; position: absolute; left: 36px; bottom: -20px; width: 46px; height: 20px; background: #22262a; }
+  .mac { width: 104px; height: 132px; border-radius: 7px; }
+  .mac::before { content: ""; position: absolute; left: 12px; top: 12px; width: 72px; height: 82px; border-radius: 4px; background: #b7c0be; box-shadow: inset 0 0 22px rgba(255,255,255,.35); }
+  .mac::after { content: ""; position: absolute; left: 24px; bottom: -22px; width: 58px; height: 22px; background: #2a2e31; clip-path: polygon(12% 0,88% 0,100% 100%,0 100%); }
+  .phone { width: 62px; height: 126px; border-radius: 10px; }
+  .phone::before { content: ""; position: absolute; left: 7px; top: 12px; width: 46px; height: 88px; border-radius: 3px; background: linear-gradient(145deg,#8d999c,#202629); }
+  .phone::after { content: ""; position: absolute; left: 26px; bottom: 7px; width: 10px; height: 10px; border: 1px solid #777; border-radius: 50%; }
+  .caption { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; color: var(--muted); font-size: 17px; letter-spacing: .08em; }
+  .thread { position: absolute; left: 110px; right: 110px; top: 318px; height: 1px; background: linear-gradient(90deg,transparent,var(--red),transparent); transform-origin:left; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="concrete slow-zoom"></div>
+  <header class="heading">
+    <div class="eyebrow anim" style="--d:.1s">A SHORT HISTORY OF COMPUTING</div>
+    <h2 class="wipe" style="--d:.2s">工具不断向前，秩序仍在原地。</h2>
+  </header>
+  <div class="thread line-grow" style="--d:.2s"></div>
+  <section class="timeline">
+    <article class="artifact" style="--d:.1s"><span class="year">1946</span><span class="name">ENIAC</span><div class="stage-box"><div class="device room"></div><div class="pedestal"></div></div><span class="caption">房间级计算</span></article>
+    <article class="artifact" style="--d:3.4s"><span class="year">1973</span><span class="name">Xerox Alto</span><div class="stage-box"><div class="device alto"></div><div class="pedestal"></div></div><span class="caption">图形界面</span></article>
+    <article class="artifact" style="--d:6.5s"><span class="year">1977</span><span class="name">Apple II</span><div class="stage-box"><div class="device apple"></div><div class="pedestal"></div></div><span class="caption">个人电脑</span></article>
+    <article class="artifact" style="--d:11.7s"><span class="year">1984</span><span class="name">Macintosh</span><div class="stage-box"><div class="device mac"></div><div class="pedestal"></div></div><span class="caption">桌面隐喻</span></article>
+    <article class="artifact" style="--d:14.1s"><span class="year">2007</span><span class="name">iPhone</span><div class="stage-box"><div class="device phone"></div><div class="pedestal"></div></div><span class="caption">触控时代</span></article>
+  </section>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <p class="disclaimer anim" style="--d:.2s">原创计算史意象 · 非历史设备复原</p>
+  <span class="folio anim" style="--d:.2s">01 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>

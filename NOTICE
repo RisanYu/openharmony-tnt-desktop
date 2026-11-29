@@ -1,0 +1,30 @@
+Revolution III
+
+This project builds an independently implemented desktop launcher on OpenHarmony.
+It incorporates or builds upon the following upstream projects:
+
+OpenHarmony
+Copyright The OpenHarmony Project Authors
+https://gitee.com/openharmony
+Licensed under the Apache License, Version 2.0.
+
+Intel OpenHarmony PC
+https://gitee.com/openharmony_pc
+Licensed under the Apache License, Version 2.0.
+
+Revolution III is a standalone OpenHarmony launcher implementation installed as a
+ServiceExtension HAP. A legacy pad launcher overlay is retained only for reference.
+
+The launcher displays the publicly indexed Smartisan brand mark and a desktop
+wallpaper extracted from Smartisan R2 to identify the requested TNT compatibility
+theme. These materials remain the property of their respective rights holders and
+do not imply endorsement. They are included here for the user's local research.
+Brand mark source:
+http://pic2.pedaily.cn/newseed/project/201611/20161122130423856.gif
+Wallpaper source: https://ceshidao.com/smartisan-r2-wallpapers/
+
+This repository does not contain TNT OS or Smartisan OS applications, proprietary
+Smartisan firmware, fonts, private UI image sets, Android runtimes, or other private
+binary payloads. Only the public brand mark and extracted wallpaper identified above
+are included from Smartisan; separately licensed Intel and Broadcom Wi-Fi firmware is
+listed under desktop/x86-overlay/firmware with its upstream notices.

@@ -1,0 +1,26 @@
+Smartisan icon assets for Revolution III promotional concept visuals
+Downloaded: 2026-11-28
+Upstream: https://github.com/RANH-F/Smartisan-original-launcher
+Source path: icons/drawable/<package>.png
+Source notice: SOURCE-NOTICE.md
+License text: MulanPSL-2.0.txt
+
+The upstream NOTICE describes the icon mirror as MulanPSL-2.0 and separately
+warns that individual authorship, provenance, and trademark rights still
+require verification. These assets are not evidence of Smartisan authorization
+or endorsement. Revolution III is an unofficial personal research project.
+
+5a2bf9ce922af071b25bfd54313905ff7e24d7b2c904e32db63ef1d414ea53cb  com.android.browser.png
+f605d02d0116f7ea79571c18a5071084bc6b2bec696c77e2751cafe2d288c58c  com.android.gallery3d.png
+338ae6b56a954cf0ad3c6f87605bbaa26da106b14e7dbaef2ebb9a0977111c81  com.android.launcher3.png
+80cdea4d99db2dbbb91b7c5ce7ef9504cee8007a76c6baef901e109f6b578a62  com.android.settings.png
+c2c01711a4bcb7e2fe265509428eb0316f1062e9f2439523fc5b6ff14557e632  com.smartisanos.filemanager.png
+e47110aa711365d27bc7ca9c9eaf8b2a297a6575e7bad1ce051b6f53b108657a  com.smartisanos.handinhand.png
+07d0ae2b901ec02aee76966522491728888010a76965732a77c8725aa5c0ea44  com.smartisanos.ideapills.png
+6843d26e330ac56bc6c7a235ae81b8138a1467d371cec3252099bb8d30e173cd  com.smartisanos.music.png
+c19719f07491bb4d1ea05c86bf35cd01401266b906bec69974d36d8033fa39f8  com.smartisanos.voice.png
+09c1e841a13a7a099391377d3595a24d2149a79ca148c84d20ea06178d9e0362  com.smartisanos.writer.png
+3aa6cdc0182dc55746324b944301ae6b75711a6c31c7e67d55c7126c0217b2a9  MulanPSL-2.0.txt
+
+MulanPSL-2.0 text source:
+https://github.com/minghuizhou/mulanlicense-log/blob/master/MulanPSL-2.0.txt

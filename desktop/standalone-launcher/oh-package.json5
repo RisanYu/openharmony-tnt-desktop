@@ -1,0 +1,6 @@
+{
+  "name": "revolution3-launcher",
+  "description": "Native OpenHarmony TNT-style desktop",
+  "version": "1.0.0",
+  "dependencies": {}
+}

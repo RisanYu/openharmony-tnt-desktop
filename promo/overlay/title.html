@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Revolution III · 光</title>
+<link rel="stylesheet" href="base.css">
+<style>
+  .slit { position: absolute; left: 1280px; top: -80px; width: 10px; height: 1240px; background: linear-gradient(180deg, transparent, rgba(235,242,246,.92) 24%, rgba(235,242,246,.5) 72%, transparent); box-shadow: 0 0 90px 26px rgba(210,225,235,.18); transform: rotate(8deg); }
+  .floor { position: absolute; left: 760px; top: 770px; width: 900px; height: 250px; background: linear-gradient(180deg, rgba(210,225,235,.12), transparent 72%); clip-path: polygon(38% 0,62% 0,100% 100%,0 100%); filter: blur(2px); }
+  .mark { position: absolute; left: 1320px; top: 474px; width: 120px; height: 120px; object-fit: contain; filter: brightness(0) invert(1); opacity: .12; }
+  .content { position: absolute; left: 150px; top: 398px; width: 980px; }
+  h1 { margin: 26px 0 0; font-size: 74px; line-height: 1.18; font-weight: 520; letter-spacing: .06em; }
+  .sub { margin-top: 30px; color: var(--muted); font: 400 18px/1.4 monospace; letter-spacing: .32em; }
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="concrete slow-zoom"></div>
+  <div class="slit anim" style="--d:.1s"></div>
+  <div class="floor anim" style="--d:.3s"></div>
+  <img class="mark fade-only" style="--d:1.2s" src="../assets/smartisan-mark.png" alt="Smartisan 标记剪影">
+  <section class="content">
+    <div class="eyebrow anim" style="--d:.2s">A QUESTION OF WORK</div>
+    <h1 class="wipe" style="--d:.5s">光，落在石壁上。</h1>
+    <div class="sub anim" style="--d:2.2s">每一次跃迁，都始于一个问题。</div>
+  </section>
+  <div class="letterbox top"></div><div class="letterbox bottom"></div>
+  <p class="disclaimer anim" style="--d:.2s">Revolution III · 非官方个人本地研究</p>
+  <span class="folio anim" style="--d:.2s">00 / 10</span>
+</main>
+<div id="veil"></div>
+</body>
+</html>
