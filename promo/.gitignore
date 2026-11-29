@@ -1,0 +1,10 @@
+# Generated production artifacts
+/audio/*.mp3
+/audio/*.txt
+/videos/
+/out/
+/diag/
+.auth-state.json
+
+# Planned runtime captures are supplied later; do not fabricate stand-ins.
+/assets/runtime-*.mp4

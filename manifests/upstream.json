@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "openharmony": "4.1 Release",
+  "targets": {
+    "x86_64": {
+      "board": "Intel Alder Lake (adl)",
+      "manifest": "https://gitee.com/openharmony_pc/manifests.git",
+      "revision": "c0de71b8b17e5380ce96edeaed56cdc386fa910e",
+      "commit": "c0de71b8b17e5380ce96edeaed56cdc386fa910e",
+      "product": "adl",
+      "image": "out/adl/packages/phone/images/ohos_raw.img"
+    },
+    "arm64": {
+      "board": "HiHope DAYU200 (RK3568)",
+      "manifest": "https://gitee.com/openharmony/manifest.git",
+      "manifestFile": "chipsets/dayu200.xml",
+      "revision": "refs/tags/OpenHarmony-v4.1-Release",
+      "commit": "eb9ea591c81e41cefa3dc891038337d24edeb2c4",
+      "product": "rk3568",
+      "images": "out/rk3568/packages/phone/images/*.img"
+    }
+  },
+  "repoLauncher": {
+    "url": "https://gitee.com/oschina/repo/raw/fork_flow/repo-py3",
+    "sha256": "e5777ac7e8820c43773a0dcccab2cdf06ef8e81fa730cd100a152c86c5fb66e6"
+  }
+}
