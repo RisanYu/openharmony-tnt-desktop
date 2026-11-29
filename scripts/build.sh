@@ -50,7 +50,7 @@ sync_source() {
       ;;
     arm)
       manifest="https://gitee.com/openharmony/manifest.git"
-      revision="refs/tags/OpenHarmony-v4.1-Release"
+      revision="eb9ea591c81e41cefa3dc891038337d24edeb2c4"
       manifest_args=(-m chipsets/dayu200.xml)
       ;;
     *)

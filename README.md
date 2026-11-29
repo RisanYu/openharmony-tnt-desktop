@@ -8,18 +8,19 @@ This is a local research project, not an official Smartisan or OpenHarmony produ
 
 - TNT-style desktop layout with a bottom dock, application grid, search, and the supplied Smartisan mark and R2 wallpaper.
 - Application enumeration and launching through OpenHarmony's launcher service.
-- A One Step-style foreground scheduler backed by native mission APIs: restore real tasks, close tasks, show lock/background state, and open the system recent-tasks window.
+- A One Step-style foreground scheduler backed by native mission APIs: restore real tasks, close tasks, show lock/background state, and open a mission-backed recent-task list.
 - A native flash-note capsule with capture, editing, completion, importance marking, deletion, filtering, and preferences-backed persistence.
 - A standalone `com.ohos.launcher` ServiceExtension HAP that replaces the upstream launcher without modifying the legacy ArkUI launcher source.
-- A right-side AI sidebar with OpenAI-compatible cloud APIs, streaming chat, configurable models, voice transcription, and spoken replies. API keys are stored locally and are never committed.
+- A right-side AI sidebar with OpenAI-compatible cloud APIs, streaming chat, configurable models, voice transcription, spoken replies, and workspace Context collection from Git status, recent Git log, and `README.md`. Context is redacted before it is sent to the selected provider. Workspace/full-access modes are local policy labels; they do not grant write access or execute tools. API keys and preferences stay on the device and are never committed.
+- Wireless TNT pairing over the LAN, bidirectional file transfer, and desktop-requested phone application launching through the companion app.
 - A reproducible build pipeline that installs the standalone HAP into both pinned source trees; the legacy `phone`/`pad` overlay is retained for reference.
 - Pinned, separate x86_64 and ARM64 upstream manifests.
 
-The scheduler and flash capsules are independent implementations. They do not reproduce proprietary Smartisan algorithms or drag-and-drop protocols.
+The scheduler, flash capsules, AI sidebar, and wireless companion are independent implementations. They do not reproduce proprietary Smartisan algorithms or drag-and-drop protocols. Wireless LAN traffic is plaintext and is not end-to-end encrypted. AI provider calls, device audio, phone/desktop linkage, and companion installability still require live runtime validation.
 
 ## Not implemented
 
-The 100-item project roadmap includes capabilities that are outside this repository's current implementation, including wireless TNT file sharing and phone-app mirroring, distributed device collaboration, OCR Big Bang, cross-application drag and drop, Android/Linux containers, native browser and office ports, advanced window effects, and hardware power/AI benchmarks. Their inclusion in the roadmap must not be interpreted as a completed feature or a supported claim.
+The 100-item project roadmap includes capabilities that are outside this repository's current implementation, including phone screen mirroring and remote input control, literal RAM pooling, distributed device collaboration, OCR Big Bang, cross-application drag and drop, Android/Linux containers, native browser and office ports, advanced window effects, and hardware power/AI benchmarks. Their inclusion in the roadmap must not be interpreted as a completed feature or a supported claim.
 
 ## Requirements
 

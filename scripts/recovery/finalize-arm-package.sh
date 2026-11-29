@@ -69,4 +69,4 @@ rm -rf "$STAGE_DIR"
 )
 find "$ARM_DIR" -maxdepth 1 -type f -printf '%f %s bytes\n' | sort
 echo "ARM_FLASH_PACKAGE_READY"
-timeout 900s python3 -m http.server 18080 --bind 0.0.0.0 --directory "$DIST_ROOT"
+timeout 1800s python3 -c 'from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler; import os; os.chdir("/home/duo/smartisan-duo/dist"); ThreadingHTTPServer(("0.0.0.0", 18080), SimpleHTTPRequestHandler).serve_forever()'
