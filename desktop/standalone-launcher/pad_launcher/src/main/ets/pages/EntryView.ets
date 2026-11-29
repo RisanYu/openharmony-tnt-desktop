@@ -236,35 +236,35 @@ struct EntryView {
   private missionRequestId: number = 0;
   
 
-  get compact(): boolean {
+  compact(): boolean {
     return this.screenWidth < 1000;
   }
 
-  get appColumns(): number {
-    return this.compact ? 3 : 5;
+  appColumns(): number {
+    return this.compact() ? 3 : 5;
   }
 
-  get appGridHeight(): number {
-    return Math.max(128, Math.ceil(this.filteredApps.length / this.appColumns) * 132);
+  appGridHeight(): number {
+    return Math.max(128, Math.ceil(this.filteredApps().length / this.appColumns()) * 132);
   }
 
-  get searchGridHeight(): number {
-    return Math.max(128, Math.ceil(this.filteredApps.length / (this.compact ? 3 : 5)) * 126);
+  searchGridHeight(): number {
+    return Math.max(128, Math.ceil(this.filteredApps().length / (this.compact() ? 3 : 5)) * 126);
   }
 
-  get schedulerHeight(): number {
-    return Math.max(220, Math.min(this.compact ? this.screenHeight - 108 : 650, this.screenHeight - 120));
+  schedulerHeight(): number {
+    return Math.max(220, Math.min(this.compact() ? this.screenHeight - 108 : 650, this.screenHeight - 120));
   }
 
-  get overlayHeight(): number {
-    return Math.max(220, Math.min(650, this.screenHeight - (this.compact ? 108 : 140)));
+  overlayHeight(): number {
+    return Math.max(220, Math.min(650, this.screenHeight - (this.compact() ? 108 : 140)));
   }
 
-  get aiPanelWidth(): number {
-    return this.compact ? this.screenWidth - 18 : 380;
+  aiPanelWidth(): number {
+    return this.compact() ? this.screenWidth - 18 : 380;
   }
 
-  get recentEntries(): DesktopRecent[] {
+  recentEntries(): DesktopRecent[] {
     const entries: DesktopRecent[] = [];
     for (const task of this.tasks) {
       const item = this.apps.find((appItem) => appItem.key === task.appKey);
@@ -275,7 +275,7 @@ struct EntryView {
     return entries;
   }
 
-  get filteredApps(): DesktopApp[] {
+  filteredApps(): DesktopApp[] {
     const keyword = this.query.trim().toLocaleLowerCase();
     if (!keyword) {
       return this.apps;
@@ -286,7 +286,7 @@ struct EntryView {
     );
   }
 
-  get pinnedApps(): DesktopApp[] {
+  pinnedApps(): DesktopApp[] {
     const pinned: DesktopApp[] = [];
     for (const bundleName of this.pins) {
       const item = this.apps.find((appItem) => appItem.bundleName === bundleName);
@@ -297,21 +297,21 @@ struct EntryView {
     return pinned;
   }
 
-  get activeNoteCount(): number {
+  activeNoteCount(): number {
     return this.notes.filter((note) => note.done !== true).length;
   }
 
-  get doneNoteCount(): number {
+  doneNoteCount(): number {
     return this.notes.filter((note) => note.done === true).length;
   }
 
-  get filteredNotes(): QuickNote[] {
+  filteredNotes(): QuickNote[] {
     return this.notes.filter((note) =>
       this.noteFilter === 'active' ? note.done !== true : note.done === true
     );
   }
 
-  get latestNote(): QuickNote | undefined {
+  latestNote(): QuickNote | undefined {
     return this.notes.find((note) => note.done !== true);
   }
 
@@ -735,7 +735,7 @@ struct EntryView {
     this.searchOpen = false;
     this.notesOpen = false;
     this.aiError = '';
-    this.aiPanelOffset = this.aiPanelWidth;
+    this.aiPanelOffset = this.aiPanelWidth();
     if (this.aiPanelTimer >= 0) {
       clearTimeout(this.aiPanelTimer);
     }
@@ -979,12 +979,12 @@ struct EntryView {
     }
   }
 
-  private get aiRoot(): string {
+  private aiRoot(): string {
     const baseUrl = this.aiConfig.baseUrl.trim().replace(/\/+$/, '');
     return baseUrl.endsWith('/v1') ? baseUrl : `${baseUrl}/v1`;
   }
 
-  private get agentContextConfig(): AgentContextConfig {
+  private agentContextConfig(): AgentContextConfig {
     return {
       enabled: this.aiConfig.contextEnabled,
       permissionMode: this.aiConfig.permissionMode,
@@ -993,9 +993,9 @@ struct EntryView {
   }
 
   private async collectAiContext(): Promise<CollectedAiContext> {
-    const context = await WorkspaceContextService.collect(this.agentContextConfig);
+    const context = await WorkspaceContextService.collect(this.agentContextConfig());
     return {
-      prompt: WorkspaceContextService.toSystemPrompt(this.agentContextConfig, context),
+      prompt: WorkspaceContextService.toSystemPrompt(this.agentContextConfig(), context),
       context: context
     };
   }
@@ -1219,7 +1219,7 @@ struct EntryView {
     request.on('dataReceive', onData);
     request.on('dataEnd', () => finish(''));
     try {
-      const responseCode = await request.requestInStream(`${this.aiRoot}/chat/completions`, {
+      const responseCode = await request.requestInStream(`${this.aiRoot()}/chat/completions`, {
         method: http.RequestMethod.POST,
         header: {
           'Content-Type': 'application/json',
@@ -1244,7 +1244,7 @@ struct EntryView {
     const request = http.createHttp();
     this.aiRequest = request;
     try {
-      const response = await request.request(`${this.aiRoot}/chat/completions`, {
+      const response = await request.request(`${this.aiRoot()}/chat/completions`, {
         method: http.RequestMethod.POST,
         header: {
           'Content-Type': 'application/json',
@@ -1297,7 +1297,7 @@ struct EntryView {
 
   private closeAi(): void {
     this.aiOpen = false;
-    this.aiPanelOffset = this.aiPanelWidth;
+    this.aiPanelOffset = this.aiPanelWidth();
     if (this.aiPanelTimer >= 0) {
       clearTimeout(this.aiPanelTimer);
     }
@@ -1453,7 +1453,7 @@ struct EntryView {
     this.voiceTranscriptionRequest = request;
     this.voiceTranscribing = true;
     try {
-      const response = await request.request(`${this.aiRoot}/audio/transcriptions`, {
+      const response = await request.request(`${this.aiRoot()}/audio/transcriptions`, {
         method: http.RequestMethod.POST,
         header: {
           'Authorization': `Bearer ${this.aiConfig.apiKey}`
@@ -1510,7 +1510,7 @@ struct EntryView {
     const request = http.createHttp();
     this.audioSpeechRequest = request;
     try {
-      const response = await request.request(`${this.aiRoot}/audio/speech`, {
+      const response = await request.request(`${this.aiRoot()}/audio/speech`, {
         method: http.RequestMethod.POST,
         header: {
           'Content-Type': 'application/json',
@@ -1857,7 +1857,7 @@ struct EntryView {
       .alignItems(HorizontalAlign.Start)
       .margin({ left: 12 })
     }
-    .position({ x: this.compact ? 20 : 32, y: 24 })
+    .position({ x: this.compact() ? 20 : 32, y: 24 })
     .alignItems(VerticalAlign.Center)
 
     if (this.loadError) {
@@ -1867,10 +1867,10 @@ struct EntryView {
         .padding({ left: 18, bottom: 18, right: 18 })
         .backgroundColor('#15181DE8')
         .borderRadius(12)
-        .position({ x: this.compact ? 20 : 32, y: 88 })
+        .position({ x: this.compact() ? 20 : 32, y: 88 })
     }
 
-    if (this.latestNote) {
+    if (this.latestNote()) {
       Row() {
         Row()
           .width(5)
@@ -1878,11 +1878,11 @@ struct EntryView {
           .borderRadius(3)
           .backgroundColor(CAPSULE_LIGHT)
         Column() {
-          Text(this.latestNote?.important === true ? '闪念胶囊 · 已标记' : '闪念胶囊')
+          Text(this.latestNote()?.important === true ? '闪念胶囊 · 已标记' : '闪念胶囊')
             .fontSize(10)
             .fontColor(CAPSULE_LIGHT)
             .fontWeight(FontWeight.Medium)
-          Text(this.latestNote?.text || '')
+          Text(this.latestNote()?.text || '')
             .fontSize(12)
             .fontColor(INK)
             .maxLines(1)
@@ -1898,14 +1898,14 @@ struct EntryView {
           .fontColor(FAINT)
           .margin({ left: 8 })
       }
-      .width(this.compact ? 190 : 230)
+      .width(this.compact() ? 190 : 230)
       .height(62)
       .padding({ left: 14, right: 14 })
       .borderRadius(31)
       .backgroundColor('#526BC4E8')
       .border({ width: 1, color: '#AABEFF55' })
       .shadow({ radius: 16, color: '#00000055', offsetX: 0, offsetY: 7 })
-      .position({ x: Math.max(16, this.screenWidth - (this.compact ? 210 : 250)), y: 88 })
+      .position({ x: Math.max(16, this.screenWidth - (this.compact() ? 210 : 250)), y: 88 })
       .onClick(() => this.openNotes())
     }
 
@@ -1944,7 +1944,7 @@ struct EntryView {
         })
 
       Row() {
-        Text(`${this.filteredApps.length} 个应用`)
+        Text(`${this.filteredApps().length} 个应用`)
           .fontSize(12)
           .fontColor(MUTED)
         Blank()
@@ -1955,7 +1955,7 @@ struct EntryView {
       .width('100%')
       .margin({ top: 16, bottom: 12 })
 
-      if (this.filteredApps.length === 0) {
+      if (this.filteredApps().length === 0) {
         Column() {
           Text(this.loadError || '没有找到匹配的应用')
             .fontSize(14)
@@ -1966,17 +1966,17 @@ struct EntryView {
       } else {
         Scroll() {
           Grid() {
-            ForEach(this.filteredApps, (item: DesktopApp) => {
+            ForEach(this.filteredApps(), (item: DesktopApp) => {
               GridItem() {
                 this.appTile(item, true)
               }
             })
           }
           .width('100%')
-          .columnsTemplate(this.compact ? '1fr 1fr 1fr' : '1fr 1fr 1fr 1fr 1fr')
+          .columnsTemplate(this.compact() ? '1fr 1fr 1fr' : '1fr 1fr 1fr 1fr 1fr')
           .columnsGap(8)
           .rowsGap(6)
-          .height(this.appGridHeight)
+          .height(this.appGridHeight())
           .padding({ bottom: 34 })
         }
         .width('100%')
@@ -1986,7 +1986,7 @@ struct EntryView {
     }
     .width('100%')
     .layoutWeight(1)
-    .padding({ left: this.compact ? 20 : 40, right: this.compact ? 20 : 40, top: 20, bottom: 20 })
+    .padding({ left: this.compact() ? 20 : 40, right: this.compact() ? 20 : 40, top: 20, bottom: 20 })
     .alignItems(HorizontalAlign.Start)
   }
 
@@ -2093,7 +2093,7 @@ struct EntryView {
         .width('100%')
         .margin({ top: 23, bottom: 11 })
 
-        if (this.recentEntries.length === 0) {
+        if (this.recentEntries().length === 0) {
           Column() {
             Text('还没有运行中的任务')
               .fontSize(15)
@@ -2112,7 +2112,7 @@ struct EntryView {
         } else {
           Scroll() {
             Row() {
-              ForEach(this.recentEntries, (entry: DesktopRecent, index: number) => {
+              ForEach(this.recentEntries(), (entry: DesktopRecent, index: number) => {
                 this.schedulerCard(entry, index)
               })
             }
@@ -2141,24 +2141,24 @@ struct EntryView {
         .width('100%')
         .margin({ bottom: 6 })
 
-        if (this.pinnedApps.length === 0) {
+        if (this.pinnedApps().length === 0) {
           Text('在应用列表中右键固定常用应用')
             .fontSize(12)
             .fontColor(FAINT)
             .margin({ top: 26 })
         } else {
           Grid() {
-            ForEach(this.pinnedApps.slice(0, 8), (item: DesktopApp) => {
+            ForEach(this.pinnedApps().slice(0, 8), (item: DesktopApp) => {
               GridItem() {
                 this.appTile(item)
               }
             })
           }
           .width('100%')
-          .columnsTemplate(this.compact ? '1fr 1fr 1fr 1fr' : '1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr')
+          .columnsTemplate(this.compact() ? '1fr 1fr 1fr 1fr' : '1fr 1fr 1fr 1fr 1fr 1fr 1fr 1fr')
           .columnsGap(2)
           .rowsGap(0)
-          .height(this.compact ? 226 : 116)
+          .height(this.compact() ? 226 : 116)
         }
 
         Blank()
@@ -2178,9 +2178,9 @@ struct EntryView {
       .width('100%')
       .alignItems(HorizontalAlign.Start)
     }
-    .width(this.compact ? '96%' : '100%')
+    .width(this.compact() ? '96%' : '100%')
     .constraintSize({ maxWidth: 1040 })
-    .height(this.schedulerHeight)
+    .height(this.schedulerHeight())
     .padding(24)
     .scrollBar(BarState.Off)
     .align(Alignment.TopStart)
@@ -2216,12 +2216,12 @@ struct EntryView {
           this.query = value;
         })
 
-      Text(`${this.filteredApps.length} 个结果`)
+      Text(`${this.filteredApps().length} 个结果`)
         .fontSize(11)
         .fontColor(MUTED)
         .margin({ top: 13, bottom: 8 })
 
-      if (this.filteredApps.length === 0) {
+      if (this.filteredApps().length === 0) {
         Text('没有找到匹配的应用')
           .fontSize(14)
           .fontColor(MUTED)
@@ -2229,17 +2229,17 @@ struct EntryView {
       } else {
         Scroll() {
           Grid() {
-            ForEach(this.filteredApps, (item: DesktopApp) => {
+            ForEach(this.filteredApps(), (item: DesktopApp) => {
               GridItem() {
                 this.appTile(item)
               }
             })
           }
-          .columnsTemplate(this.compact ? '1fr 1fr 1fr' : '1fr 1fr 1fr 1fr 1fr')
+          .columnsTemplate(this.compact() ? '1fr 1fr 1fr' : '1fr 1fr 1fr 1fr 1fr')
           .columnsGap(8)
           .rowsGap(5)
           .width('100%')
-          .height(this.searchGridHeight)
+          .height(this.searchGridHeight())
         }
         .width('100%')
         .layoutWeight(1)
@@ -2247,8 +2247,8 @@ struct EntryView {
         .align(Alignment.TopStart)
       }
     }
-    .width(this.compact ? '90%' : 690)
-    .height(this.overlayHeight)
+    .width(this.compact() ? '90%' : 690)
+    .height(this.overlayHeight())
     .padding(25)
     .borderRadius(23)
     .backgroundColor('#22262BF5')
@@ -2373,7 +2373,7 @@ struct EntryView {
       .width('100%')
 
       Row() {
-        Button(`进行中 · ${this.activeNoteCount}`)
+        Button(`进行中 · ${this.activeNoteCount()}`)
           .onClick(() => { this.noteFilter = 'active'; })
         .fontSize(11)
         .fontColor(this.noteFilter === 'active' ? CAPSULE_LIGHT : MUTED)
@@ -2381,7 +2381,7 @@ struct EntryView {
         .borderRadius(10)
         .height(32)
         .layoutWeight(1)
-        Button(`已完成 · ${this.doneNoteCount}`)
+        Button(`已完成 · ${this.doneNoteCount()}`)
           .onClick(() => { this.noteFilter = 'done'; })
         .fontSize(11)
         .fontColor(this.noteFilter === 'done' ? CAPSULE_LIGHT : MUTED)
@@ -2464,7 +2464,7 @@ struct EntryView {
 
       Scroll() {
         Column() {
-          if (this.filteredNotes.length === 0) {
+          if (this.filteredNotes().length === 0) {
             Column() {
               Text(this.noteFilter === 'active' ? '还没有未完成的闪念' : '还没有完成的闪念')
                 .fontSize(13)
@@ -2477,7 +2477,7 @@ struct EntryView {
             .width('100%')
             .padding({ top: 28, bottom: 28 })
           }
-          ForEach(this.filteredNotes, (note: QuickNote) => {
+          ForEach(this.filteredNotes(), (note: QuickNote) => {
             this.capsuleCard(note)
           })
         }
@@ -2495,8 +2495,8 @@ struct EntryView {
         .fontColor(FAINT)
         .margin({ top: 10 })
     }
-    .width(this.compact ? '92%' : 460)
-    .height(this.overlayHeight)
+    .width(this.compact() ? '92%' : 460)
+    .height(this.overlayHeight())
     .padding(22)
     .margin({ right: 16 })
     .borderRadius(25)
@@ -2539,7 +2539,7 @@ struct EntryView {
       }
       .margin({ top: 23 })
     }
-    .width(this.compact ? '88%' : 430)
+    .width(this.compact() ? '88%' : 430)
     .padding(26)
     .borderRadius(21)
     .backgroundColor('#25292FF5')
@@ -2711,7 +2711,7 @@ struct EntryView {
         .lineHeight(16)
         .margin({ top: 8 })
     }
-    .width(this.compact ? '92%' : 410)
+    .width(this.compact() ? '92%' : 410)
     .height('100%')
     .padding(22)
     .backgroundBlurStyle(BlurStyle.Thick)
@@ -3132,7 +3132,7 @@ struct EntryView {
           .margin({ top: 8 })
       }
     }
-    .width(this.aiPanelWidth)
+    .width(this.aiPanelWidth())
     .height('100%')
     .padding(22)
     .offset({ x: this.aiPanelOffset })
@@ -3166,7 +3166,7 @@ struct EntryView {
 
         Blank()
 
-        if (!this.compact) {
+        if (!this.compact()) {
           Row() {
             this.dockButton('01', '应用', this.tab === 'apps', () => this.openApps())
             this.dockButton('03', '一步', this.tab === 'tasks', () => this.showTasks())
@@ -3206,8 +3206,8 @@ struct EntryView {
             .color(LINE)
             .margin({ left: 11, right: 11 })
 
-          if (this.pinnedApps.length > 0) {
-            ForEach(this.pinnedApps.slice(0, 5), (item: DesktopApp) => {
+          if (this.pinnedApps().length > 0) {
+            ForEach(this.pinnedApps().slice(0, 5), (item: DesktopApp) => {
               Column() {
                 this.appIcon(item, 35)
               }
@@ -3261,7 +3261,7 @@ struct EntryView {
           .borderRadius(12)
           .backgroundColor('#15181DE8')
           .border({ width: 1, color: LINE })
-          .position({ x: this.compact ? 24 : this.screenWidth / 2 - 110, y: this.screenHeight - 116 })
+          .position({ x: this.compact() ? 24 : this.screenWidth / 2 - 110, y: this.screenHeight - 116 })
       }
 
       if (this.selected !== undefined) {
