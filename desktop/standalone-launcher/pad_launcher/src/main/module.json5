@@ -14,6 +14,18 @@
         "value": "true"
       }
     ],
+    "abilities": [
+      {
+        "name": "DesktopAbility",
+        "srcEntry": "./ets/MainAbility/DesktopAbility.ts",
+        "description": "$string:mainability_description",
+        "icon": "$media:icon",
+        "label": "$string:entry_MainAbility",
+        "startWindowIcon": "$media:icon",
+        "startWindowBackground": "$color:start_window_background",
+        "exported": false
+      }
+    ],
     "deliveryWithInstall": true,
     "installationFree": false,
     "pages": "$profile:main_pages",

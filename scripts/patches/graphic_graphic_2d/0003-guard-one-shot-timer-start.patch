@@ -1,0 +1,17 @@
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/hyper_graphic_manager/core/utils/hgm_one_shot_timer.cpp b/foundation/graphic/graphic_2d/rosen/modules/hyper_graphic_manager/core/utils/hgm_one_shot_timer.cpp
+--- a/foundation/graphic/graphic_2d/rosen/modules/hyper_graphic_manager/core/utils/hgm_one_shot_timer.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/hyper_graphic_manager/core/utils/hgm_one_shot_timer.cpp
+@@ -57,7 +57,12 @@ HgmOneShotTimer::~HgmOneShotTimer()
+ 
+ void HgmOneShotTimer::Start()
+ {
+-    int result = sem_init(&semaphone_, 0, 0);
++    int result = sem_init(&semaphone_, 0, 0);
++    if (result != 0) {
++        HGM_LOGE("HgmOneShotTimer::sem_init failed (%{public}d)", result);
++        return;
++    }
++    stopFlag_ = false;
+     HGM_LOGD("HgmOneShotTimer::sem_init result: %{public}d", result);
+     if (!thread_.joinable()) {
+         thread_ = std::thread(&HgmOneShotTimer::Loop, this);

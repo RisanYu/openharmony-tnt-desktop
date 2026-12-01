@@ -1,0 +1,42 @@
+diff --git a/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c b/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
+--- a/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
++++ b/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
+@@ -1159,7 +1159,7 @@ ohos_open_device(_EGLDisplay *disp, bool swrast)
+     drmDevicePtr device, devices[MAX_DRM_DEVICES] = {NULL};
+     int num_devices;
+ 
+-    char *vendor_name = "i915";
++    char *vendor_name = NULL;
+ 
+ #ifdef EGL_FORCE_RENDERNODE
+     const unsigned node_type = DRM_NODE_RENDER;
+@@ -1213,6 +1213,9 @@ ohos_open_device(_EGLDisplay *disp, bool swrast)
+         if (ohos_probe_device(disp, swrast)) {
+             break;
+         }
++        if (!swrast && ohos_probe_device(disp, true)) {
++            break;
++        }
+         DISPLAY_LOGI();
+         /* No explicit request - attempt the next device */
+         close(dri2_dpy->fd);
+@@ -60,7 +60,7 @@ meson_cmd = [
+     '-Dplatforms=ohos',
+     '-Degl-native-platform=ohos',
+     '-Ddri-drivers=',
+-    '-Dgallium-drivers=iris',
++    '-Dgallium-drivers=iris,swrast',
+     '-Dvulkan-drivers=intel',
+     '-Dgbm=enabled',
+     '-Degl=enabled',
+@@ -90,5 +90,6 @@ for item in glob.glob(os.path.join(build_lib, 'lib*.so')):
+     shutil.copy(item, mesa3d_install_dir)
+-for item in glob.glob(os.path.join(build_lib_dri, '*_dri.so')):
+-    # all *_dir.so are same file, we need only copy one and rename it to libgallium_dri.so
+-    shutil.copy(item, os.path.join(mesa3d_install_dir, 'libgallium_dri.so')) # consider create symlink or hardlink
+-    break
++driver_items = glob.glob(os.path.join(build_lib_dri, '*_dri.so'))
++for item in driver_items:
++    shutil.copy(item, os.path.join(mesa3d_install_dir, os.path.basename(item)))
++if driver_items:
++    shutil.copy(driver_items[0], os.path.join(mesa3d_install_dir, 'libgallium_dri.so'))

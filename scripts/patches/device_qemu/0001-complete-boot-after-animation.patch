@@ -1,0 +1,17 @@
+diff --git a/x86_64_virt/linux/rootfs/init.qemu.x86_64.linux.cfg b/x86_64_virt/linux/rootfs/init.qemu.x86_64.linux.cfg
+index cf6ac9f..8487473 100644
+--- a/x86_64_virt/linux/rootfs/init.qemu.x86_64.linux.cfg
++++ b/x86_64_virt/linux/rootfs/init.qemu.x86_64.linux.cfg
+@@ -23,6 +23,12 @@
+                 "chmod 0440 /proc/interrupts",
+                 "chmod 0440 /proc/stat"
+             ]
++        }, {
++            "name" : "param:bootevent.bootanimation.finished=true",
++            "condition" : "bootevent.bootanimation.finished=true",
++            "cmds" : [
++                "setparam bootevent.boot.completed true"
++            ]
+         }
+     ]
+ }
