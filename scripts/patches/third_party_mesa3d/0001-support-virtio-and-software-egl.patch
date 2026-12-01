@@ -20,6 +20,9 @@ diff --git a/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c b/third_par
          DISPLAY_LOGI();
          /* No explicit request - attempt the next device */
          close(dri2_dpy->fd);
+diff --git a/third_party/mesa3d/ohos/build_mesa3d.py b/third_party/mesa3d/ohos/build_mesa3d.py
+--- a/third_party/mesa3d/ohos/build_mesa3d.py
++++ b/third_party/mesa3d/ohos/build_mesa3d.py
 @@ -60,7 +60,7 @@ meson_cmd = [
      '-Dplatforms=ohos',
      '-Degl-native-platform=ohos',
