@@ -1,6 +1,10 @@
 {
   "color": [
     {
+      "name": "start_window_background",
+      "value": "#181B20"
+    },
+    {
       "name": "menu_divider_color_dark",
       "value": "#33ffffff"
     },

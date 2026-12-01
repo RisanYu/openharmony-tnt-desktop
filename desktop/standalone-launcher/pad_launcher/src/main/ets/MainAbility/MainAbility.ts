@@ -19,7 +19,14 @@ export default class MainAbility extends ServiceExtension {
     this.context.area = 0;
     DesktopServices.initialize(this.context);
     CrossDeviceService.initialize(this.context);
-    this.showDesktop();
+    this.context.startAbility({
+      bundleName: 'com.ohos.launcher',
+      moduleName: 'pad_launcher',
+      abilityName: 'DesktopAbility'
+    }).catch((error: BusinessError) => {
+      this.logError('start DesktopAbility', error);
+      this.showDesktop();
+    });
   }
 
   onRequest(want: Want, startId: number): void {
@@ -94,7 +101,22 @@ export default class MainAbility extends ServiceExtension {
     }
     try {
       await desktopWindow.setUIContent('pages/EntryView');
-      await desktopWindow.showWindow();
+      let shown = false;
+      for (let attempt = 0; attempt < 10; attempt++) {
+        try {
+          await desktopWindow.showWindow();
+          shown = true;
+          break;
+        } catch (showError) {
+          this.logError(`show desktop window attempt ${attempt + 1}`, showError);
+          if (attempt < 9) {
+            await new Promise<void>((resolve) => setTimeout(resolve, 1500));
+          }
+        }
+      }
+      if (!shown) {
+        throw new Error('desktop window remained hidden');
+      }
       await desktopWindow.setWindowTouchable(true);
       await desktopWindow.setWindowFocusable(true);
       return desktopWindow;
