@@ -18,7 +18,12 @@ case "$MODE" in
     ;;
 esac
 
-python3 - "$ROOT" "$SOURCE_ROOT" "$MODE" <<'PY'
+PYTHON="${PYTHON:-python3}"
+if ! "$PYTHON" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then
+  PYTHON=python
+fi
+
+"$PYTHON" - "$ROOT" "$SOURCE_ROOT" "$MODE" <<'PY'
 from pathlib import Path
 import sys
 

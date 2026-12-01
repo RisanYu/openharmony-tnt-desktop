@@ -1,0 +1,21 @@
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
+@@ -127,7 +127,7 @@ void RenderContextOhosGl::Init()
+ 
+     EGLint major, minor;
+     if (eglInitialize(eglDisplay_, &major, &minor) == EGL_FALSE) {
+-        LOGE("Failed to initialize EGLDisplay");
++        LOGE("Failed to initialize EGLDisplay, error is %{public}x", eglGetError());
+         return;
+     }
+ 
+@@ -166,7 +166,7 @@ bool RenderContextOhosGl::IsContextReady()
+ bool RenderContextOhosGl::IsContextReady()
+ {
+-    return eglContext_ != EGL_NO_DISPLAY;
++    return eglContext_ != EGL_NO_CONTEXT;
+ }
+ 
+ void RenderContextOhosGl::MakeCurrent(void* curSurface, void* curContext)
+ {

@@ -1,0 +1,110 @@
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/src/render_context/render_context.cpp b/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/src/render_context/render_context.cpp
+index 69f550ed7c..d7b10b1d79 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/src/render_context/render_context.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/2d_graphics/src/render_context/render_context.cpp
+@@ -184,7 +184,8 @@ void RenderContext::InitializeEglContext()
+     unsigned int ret;
+     EGLint count;
+     EGLint config_attribs[] = { EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8,
+-        EGL_ALPHA_SIZE, 8, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_NONE };
++        EGL_ALPHA_SIZE, 8, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_NATIVE_VISUAL_ID,
++        GRAPHIC_PIXEL_FMT_BGRA_8888, EGL_NONE };
+ 
+     ret = eglChooseConfig(eglDisplay_, config_attribs, &config_, 1, &count);
+     if (!(ret && static_cast<unsigned int>(count) >= 1)) {
+@@ -275,6 +276,10 @@ EGLSurface RenderContext::CreateEGLSurface(EGLNativeWindowType eglNativeWindow)
+         return EGL_NO_SURFACE;
+     }
+     nativeWindow_ = eglNativeWindow;
++    if (pixelFormat_ == GRAPHIC_PIXEL_FMT_RGBA_8888) {
++        pixelFormat_ = GRAPHIC_PIXEL_FMT_BGRA_8888;
++    }
++    NativeWindowHandleOpt(nativeWindow_, SET_FORMAT, pixelFormat_);
+ 
+     eglMakeCurrent(eglDisplay_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+ 
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/screen_manager/rs_screen.h b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/screen_manager/rs_screen.h
+index c220dd74d7..1684efcf4d 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/screen_manager/rs_screen.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/screen_manager/rs_screen.h
+@@ -203,7 +203,7 @@ private:
+     GraphicHDRCapability hdrCapability_;
+     sptr<Surface> producerSurface_;  // has value if the screen is virtual
+     GraphicDispPowerStatus powerStatus_ = GraphicDispPowerStatus::GRAPHIC_POWER_STATUS_ON;
+-    GraphicPixelFormat pixelFormat_;
++    GraphicPixelFormat pixelFormat_ = GRAPHIC_PIXEL_FMT_BGRA_8888;
+ 
+     std::vector<ScreenColorGamut> supportedVirtualColorGamuts_ = {
+         COLOR_GAMUT_SRGB,
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/backend/rs_surface_ohos_gl.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/backend/rs_surface_ohos_gl.cpp
+index 1470f1876c..e1cf6e5082 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/backend/rs_surface_ohos_gl.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/backend/rs_surface_ohos_gl.cpp
+@@ -56,6 +56,9 @@ std::unique_ptr<RSSurfaceFrame> RSSurfaceOhosGl::RequestFrame(int32_t width, int
+         return nullptr;
+     }
+     context->SetColorSpace(colorSpace_);
++    if (pixelFormat_ == GRAPHIC_PIXEL_FMT_RGBA_8888) {
++        pixelFormat_ = GRAPHIC_PIXEL_FMT_BGRA_8888;
++    }
+     context->SetPixelFormat(pixelFormat_);
+     if (mWindow == nullptr) {
+         mWindow = CreateNativeWindowFromSurface(&producer_);
+@@ -75,7 +78,7 @@ std::unique_ptr<RSSurfaceFrame> RSSurfaceOhosGl::RequestFrame(int32_t width, int
+     if (RSSystemProperties::GetAFBCEnabled()) {
+         int32_t format = 0;
+         NativeWindowHandleOpt(mWindow, GET_FORMAT, &format);
+-        if (format == GRAPHIC_PIXEL_FMT_RGBA_8888 && useAFBC) {
++        if (format == GRAPHIC_PIXEL_FMT_BGRA_8888 && useAFBC) {
+             bufferUsage_ =
+                 (BUFFER_USAGE_HW_RENDER | BUFFER_USAGE_HW_TEXTURE | BUFFER_USAGE_HW_COMPOSER | BUFFER_USAGE_MEM_DMA);
+         }
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
+index b50bc8fd08..1abfddeff1 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/render_backend/ohos/render_context_ohos_gl.cpp
+@@ -139,7 +139,8 @@ void RenderContextOhosGl::Init()
+     unsigned int ret;
+     EGLint count;
+     EGLint configAttribs[] = { EGL_SURFACE_TYPE, EGL_WINDOW_BIT, EGL_RED_SIZE, 8, EGL_GREEN_SIZE, 8, EGL_BLUE_SIZE, 8,
+-        EGL_ALPHA_SIZE, 8, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_NONE };
++        EGL_ALPHA_SIZE, 8, EGL_RENDERABLE_TYPE, EGL_OPENGL_ES3_BIT, EGL_NATIVE_VISUAL_ID,
++        GRAPHIC_PIXEL_FMT_BGRA_8888, EGL_NONE };
+ 
+     ret = eglChooseConfig(eglDisplay_, configAttribs, &config_, 1, &count);
+     if (!(ret && static_cast<unsigned int>(count) >= 1)) {
+@@ -215,6 +216,10 @@ bool RenderContextOhosGl::CreateSurface(const std::shared_ptr<RSRenderSurfaceFra
+     }
+ 
+     std::shared_ptr<SurfaceConfig> surfaceConfig = frame->surfaceConfig;
++    std::shared_ptr<FrameConfig> frameConfig = frame->frameConfig;
++    if (frameConfig->pixelFormat == GRAPHIC_PIXEL_FMT_RGBA_8888) {
++        frameConfig->pixelFormat = GRAPHIC_PIXEL_FMT_BGRA_8888;
++    }
+     if (surfaceConfig->nativeWindow == nullptr) {
+         sptr<Surface> producer = surfaceConfig->producer;
+         surfaceConfig->nativeWindow = CreateNativeWindowFromSurface(&producer);
+@@ -225,6 +230,7 @@ bool RenderContextOhosGl::CreateSurface(const std::shared_ptr<RSRenderSurfaceFra
+             return false;
+         }
+ 
++        NativeWindowHandleOpt(surfaceConfig->nativeWindow, SET_FORMAT, frameConfig->pixelFormat);
+         eglMakeCurrent(eglDisplay_, EGL_NO_SURFACE, EGL_NO_SURFACE, EGL_NO_CONTEXT);
+ 
+         EGLSurface surface = eglCreateWindowSurface(eglDisplay_, config_, nativeWindow_, NULL);
+@@ -237,14 +243,13 @@ bool RenderContextOhosGl::CreateSurface(const std::shared_ptr<RSRenderSurfaceFra
+         eglState->eglSurface = surface;
+     }
+ 
+-    std::shared_ptr<FrameConfig> frameConfig = frame->frameConfig;
+     NativeWindowHandleOpt(surfaceConfig->nativeWindow, SET_FORMAT, frameConfig->pixelFormat);
+ #ifdef RS_ENABLE_AFBC
+     if (RSSystemProperties::GetAFBCEnabled()) {
+         int32_t format = 0;
+         bool useAFBC = frameConfig->useAFBC;
+         NativeWindowHandleOpt(surfaceConfig->nativeWindow, GET_FORMAT, &format);
+-        if (format == GRAPHIC_PIXEL_FMT_RGBA_8888 && useAFBC) {
++        if (format == GRAPHIC_PIXEL_FMT_BGRA_8888 && useAFBC) {
+             frameConfig->bufferUsage =
+                 (BUFFER_USAGE_HW_RENDER | BUFFER_USAGE_HW_TEXTURE | BUFFER_USAGE_HW_COMPOSER | BUFFER_USAGE_MEM_DMA);
+         }

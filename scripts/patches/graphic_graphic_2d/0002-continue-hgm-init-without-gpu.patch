@@ -1,0 +1,33 @@
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_main_thread.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_main_thread.cpp
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_main_thread.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_main_thread.cpp
+@@ -386,19 +386,19 @@ bool RSMainThread::Init()
+         auto gpuContext = isUniRender_? uniRenderEngine_->GetRenderContext()->GetDrGPUContext() :
+             renderEngine_->GetRenderContext()->GetDrGPUContext();
+ #endif
+         if (gpuContext == nullptr) {
+             RS_LOGE("RSMainThread::Init gpuContext is nullptr!");
+-            return;
++        } else {
++            int32_t maxResources = 0;
++            size_t maxResourcesSize = 0;
++            gpuContext->GetResourceCacheLimits(&maxResources, &maxResourcesSize);
++            if (maxResourcesSize > 0) {
++                gpuContext->SetResourceCacheLimits(cacheLimitsTimes * maxResources, cacheLimitsTimes *
++                    std::fmin(maxResourcesSize, DEFAULT_SKIA_CACHE_SIZE));
++            } else {
++                gpuContext->SetResourceCacheLimits(DEFAULT_SKIA_CACHE_COUNT, DEFAULT_SKIA_CACHE_SIZE);
++            }
+         }
+-        int32_t maxResources = 0;
+-        size_t maxResourcesSize = 0;
+-        gpuContext->GetResourceCacheLimits(&maxResources, &maxResourcesSize);
+-        if (maxResourcesSize > 0) {
+-            gpuContext->SetResourceCacheLimits(cacheLimitsTimes * maxResources, cacheLimitsTimes *
+-                std::fmin(maxResourcesSize, DEFAULT_SKIA_CACHE_SIZE));
+-        } else {
+-            gpuContext->SetResourceCacheLimits(DEFAULT_SKIA_CACHE_COUNT, DEFAULT_SKIA_CACHE_SIZE);
+-        }
+ #endif // USE_ROSEN_DRAWING
+     }
+ #endif // RS_ENABLE_GL

@@ -10,17 +10,25 @@ This is a local research project, not an official Smartisan or OpenHarmony produ
 - Application enumeration and launching through OpenHarmony's launcher service.
 - A One Step-style foreground scheduler backed by native mission APIs: restore real tasks, close tasks, show lock/background state, and open a mission-backed recent-task list.
 - A native flash-note capsule with capture, editing, completion, importance marking, deletion, filtering, and preferences-backed persistence.
+- A TNT Talk gesture: hold the desktop for 650 ms to open the AI sidebar and start voice capture; release to transcribe. Recording still requires a user-supplied OpenAI-compatible key and microphone permission.
+- A local Big Bang interaction: long-press a flash capsule to split its text into words, then tap a word to copy it through the OpenHarmony system pasteboard for use in other input fields.
 - A standalone `com.ohos.launcher` ServiceExtension HAP that replaces the upstream launcher without modifying the legacy ArkUI launcher source.
 - A right-side AI sidebar with OpenAI-compatible cloud APIs, streaming chat, configurable models, voice transcription, spoken replies, and workspace Context collection from Git status, recent Git log, and `README.md`. Context is redacted before it is sent to the selected provider. Workspace/full-access modes are local policy labels; they do not grant write access or execute tools. API keys and preferences stay on the device and are never committed.
-- Wireless TNT pairing over the LAN, bidirectional file transfer, and desktop-requested phone application launching through the companion app.
+- Wireless TNT LAN discovery over UDP port 18082, pairing over TCP port 18081, bidirectional file transfer, and desktop-requested phone application launching through the companion app. Discovery is opt-in on the desktop and never pairs automatically.
 - A reproducible build pipeline that installs the standalone HAP into both pinned source trees; the legacy `phone`/`pad` overlay is retained for reference.
 - Pinned, separate x86_64 and ARM64 upstream manifests.
 
-The scheduler, flash capsules, AI sidebar, and wireless companion are independent implementations. They do not reproduce proprietary Smartisan algorithms or drag-and-drop protocols. Wireless LAN traffic is plaintext and is not end-to-end encrypted. AI provider calls, device audio, phone/desktop linkage, and companion installability still require live runtime validation.
+The scheduler, flash capsules, AI sidebar, and wireless companion are independent implementations. They do not reproduce proprietary Smartisan algorithms or drag-and-drop protocols. Wireless LAN traffic is plaintext and is not end-to-end encrypted. The discovery protocol is project-defined and does not implement Huawei Share, CastEngine, or private distributed soft-bus APIs. AI provider calls, device audio, phone/desktop linkage, LAN discovery, and companion installability still require live runtime validation.
 
 ## Not implemented
 
 The 100-item project roadmap includes capabilities that are outside this repository's current implementation, including phone screen mirroring and remote input control, literal RAM pooling, distributed device collaboration, OCR Big Bang, cross-application drag and drop, Android/Linux containers, native browser and office ports, advanced window effects, and hardware power/AI benchmarks. Their inclusion in the roadmap must not be interpreted as a completed feature or a supported claim.
+
+### LAN discovery and HarmonyOS interoperability
+
+Enable **局域网发现** in the desktop wireless TNT panel, then use **发现局域网电脑** in the Revolution phone companion. The phone can select a discovered desktop instead of typing its IP, but must still enter the desktop pairing code. Discovery messages contain only a protocol version, request identifier, device kind/name, and TCP port; they contain no pairing code and do not create a trusted connection.
+
+The UDP discovery protocol and TCP transfer protocol are documented by the shared `CrossDeviceProtocol.ts` implementation. A HarmonyOS, Android, iOS, or Linux device can join only by implementing the same open protocol or by running a compatible companion application. This is not native Huawei Share/CastEngine/private soft-bus interoperability, and stock HarmonyOS devices are not expected to discover Revolution III without such an implementation.
 
 ## Requirements
 

@@ -77,6 +77,24 @@ for (const path of protocolPaths) {
     assert.throws(() => new protocol.CrossDeviceFrameDecoder().push(frame.buffer));
   }
 
+  const discovery = {
+    protocol: protocol.CROSS_DEVICE_DISCOVERY_PROTOCOL,
+    version: protocol.CROSS_DEVICE_DISCOVERY_VERSION,
+    type: 'discover_request',
+    requestId: 'discovery-1',
+    deviceKind: 'phone',
+    deviceName: 'Revolution 手机',
+    tcpPort: protocol.CROSS_DEVICE_PORT
+  };
+  const encodedDiscovery = protocol.encodeCrossDeviceDiscovery(discovery);
+  assert.deepEqual(protocol.decodeCrossDeviceDiscovery(encodedDiscovery), discovery);
+  assert.equal(protocol.decodeCrossDeviceDiscovery(new ArrayBuffer(protocol.CROSS_DEVICE_DISCOVERY_MAX_BYTES + 1)), undefined);
+  assert.equal(protocol.decodeCrossDeviceDiscovery(new TextEncoder().encode('{"protocol":"other"}').buffer), undefined);
+  assert.equal(protocol.isCrossDeviceIPv4('192.168.1.10'), true);
+  assert.equal(protocol.isCrossDeviceIPv4('256.168.1.10'), false);
+  assert.equal(protocol.isCrossDeviceIPv4('192.168.1'), false);
+  assert.equal(protocol.safeCrossDeviceDiscoveryName(' 手机\u0000 '), '手机_');
+
   for (const name of ['../escape.bin', '..\\escape.bin', '.', '..', '中文 文件.bin']) {
     const cleaned = protocol.safeCrossDeviceFileName(name);
     assert.ok(!cleaned.includes('/'));

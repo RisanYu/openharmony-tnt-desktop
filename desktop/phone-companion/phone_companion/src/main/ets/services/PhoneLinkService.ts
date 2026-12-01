@@ -7,14 +7,23 @@ import launcherBundleManager from '@ohos.bundle.launcherBundleManager';
 import { BusinessError } from '@ohos.base';
 import {
   CrossDeviceApp,
+  CrossDeviceDiscoveredDevice,
+  CrossDeviceDiscoveryMessage,
   CrossDeviceFrameDecoder,
   CrossDeviceMessage,
+  CROSS_DEVICE_DISCOVERY_PORT,
+  CROSS_DEVICE_DISCOVERY_PROTOCOL,
+  CROSS_DEVICE_DISCOVERY_VERSION,
   CROSS_DEVICE_MAX_CHUNK_BYTES,
   CROSS_DEVICE_MAX_FRAME_BYTES,
   CROSS_DEVICE_PORT,
   ProtocolFrame,
+  decodeCrossDeviceDiscovery,
   encodeCrossDeviceBinary,
+  encodeCrossDeviceDiscovery,
   encodeCrossDeviceJson,
+  isCrossDeviceIPv4,
+  safeCrossDeviceDiscoveryName,
   safeCrossDeviceFileName
 } from './CrossDeviceProtocol';
 
@@ -23,6 +32,9 @@ const PREFERENCES_NAME = 'revolution_phone_link';
 const FILE_ACK_TIMEOUT_MS = 15000;
 const FILE_FINAL_ACK_TIMEOUT_MS = 120000;
 const FILE_RECEIVE_TIMEOUT_MS = 30000;
+const DISCOVERY_SEND_COUNT = 3;
+const DISCOVERY_SEND_INTERVAL_MS = 800;
+const DISCOVERY_DEVICE_LIMIT = 16;
 
 export interface PhoneLinkSettings {
   address: string;
@@ -41,6 +53,8 @@ export interface PhoneLinkSnapshot {
   receivedName: string;
   receivedId: string;
   settings: PhoneLinkSettings;
+  discoveryScanning: boolean;
+  discoveredDevices: CrossDeviceDiscoveredDevice[];
 }
 
 interface PendingAck {
@@ -87,6 +101,10 @@ export class PhoneLinkService {
   private outbound: Promise<void> = Promise.resolve();
   private transfer: Promise<void> = Promise.resolve();
   private requestSequence: number = 0;
+  private discoverySocket?: socket.UDPSocket;
+  private discoveryScanning: boolean = false;
+  private discoveredDevices: Map<string, CrossDeviceDiscoveredDevice> = new Map();
+  private discoveryRequestId: string = '';
 
   static initialize(context: common.UIAbilityContext): void {
     const service = PhoneLinkService.service;
@@ -113,7 +131,9 @@ export class PhoneLinkService {
         token: service.settings.token,
         deviceName: service.settings.deviceName,
         manualApps: service.settings.manualApps.slice()
-      }
+      },
+      discoveryScanning: service.discoveryScanning,
+      discoveredDevices: service.discoveredDeviceList()
     };
   }
 
@@ -128,6 +148,147 @@ export class PhoneLinkService {
     if (index >= 0) {
       service.listeners.splice(index, 1);
     }
+  }
+
+  static async discoverDesktops(): Promise<void> {
+    const service = PhoneLinkService.service;
+    if (service.context === undefined) {
+      throw new Error('手机伴端尚未初始化');
+    }
+    if (service.discoveryScanning) {
+      return;
+    }
+    service.stopDiscovery();
+    service.discoveredDevices.clear();
+    service.discoveryScanning = true;
+    service.discoveryRequestId = util.generateRandomUUID(true);
+    service.status = '正在发现局域网电脑…';
+    service.notify();
+    const discovery = socket.constructUDPSocketInstance();
+    service.discoverySocket = discovery;
+    discovery.on('message', (value: socket.SocketMessageInfo) => service.handleDiscoveryMessage(discovery, value));
+    discovery.on('error', () => {
+      if (service.discoverySocket !== discovery) {
+        return;
+      }
+      service.discoverySocket = undefined;
+      service.discoveryScanning = false;
+      service.status = '局域网发现失败，可手动输入电脑 IP';
+      service.notify();
+    });
+    try {
+      await discovery.bind({ address: '0.0.0.0', port: 0 });
+      if (service.discoverySocket !== discovery) {
+        return;
+      }
+      await discovery.setExtraOptions({ broadcast: true });
+      const request: CrossDeviceDiscoveryMessage = {
+        protocol: CROSS_DEVICE_DISCOVERY_PROTOCOL,
+        version: CROSS_DEVICE_DISCOVERY_VERSION,
+        type: 'discover_request',
+        requestId: service.discoveryRequestId,
+        deviceKind: 'phone',
+        deviceName: safeCrossDeviceDiscoveryName(service.settings.deviceName),
+        tcpPort: CROSS_DEVICE_PORT
+      };
+      const data = encodeCrossDeviceDiscovery(request);
+      for (let index = 0; index < DISCOVERY_SEND_COUNT; index++) {
+        if (service.discoverySocket !== discovery) {
+          return;
+        }
+        try {
+          await discovery.send({
+            data,
+            address: { address: '255.255.255.255', port: CROSS_DEVICE_DISCOVERY_PORT }
+          });
+        } catch (error) {
+          if (service.discoverySocket === discovery) {
+            throw new Error('无法发送局域网发现请求');
+          }
+          return;
+        }
+        if (index < DISCOVERY_SEND_COUNT - 1) {
+          await service.wait(DISCOVERY_SEND_INTERVAL_MS);
+        }
+      }
+      if (service.discoverySocket !== discovery) {
+        return;
+      }
+      await service.wait(DISCOVERY_SEND_INTERVAL_MS * 2);
+      if (service.discoverySocket !== discovery) {
+        return;
+      }
+      service.stopDiscovery();
+      const count = service.discoveredDevices.size;
+      service.status = count > 0 ? `发现 ${count} 台电脑，请选择后输入配对码` : '未发现电脑，请确认桌面已开启局域网发现';
+      service.notify();
+    } catch (error) {
+      if (service.discoverySocket === discovery) {
+        service.stopDiscovery();
+        service.status = error instanceof Error ? error.message : '局域网发现失败';
+        service.notify();
+      }
+      throw error;
+    }
+  }
+
+  private stopDiscovery(): void {
+    const discovery = this.discoverySocket;
+    this.discoverySocket = undefined;
+    this.discoveryScanning = false;
+    if (discovery !== undefined) {
+      try {
+        void discovery.close().catch(() => undefined);
+      } catch (error) {
+      }
+    }
+  }
+
+  private handleDiscoveryMessage(discovery: socket.UDPSocket, value: socket.SocketMessageInfo): void {
+    if (discovery !== this.discoverySocket || !this.discoveryScanning) {
+      return;
+    }
+    const message = decodeCrossDeviceDiscovery(value.message);
+    const address = value.remoteInfo.address;
+    if (message === undefined || message.type !== 'discover_response' || message.deviceKind !== 'desktop' ||
+      message.requestId !== this.discoveryRequestId || message.tcpPort !== CROSS_DEVICE_PORT || !isCrossDeviceIPv4(address)) {
+      return;
+    }
+    this.discoveredDevices.set(address, {
+      address,
+      name: safeCrossDeviceDiscoveryName(message.deviceName),
+      tcpPort: CROSS_DEVICE_PORT,
+      lastSeen: Date.now()
+    });
+    if (this.discoveredDevices.size > DISCOVERY_DEVICE_LIMIT) {
+      let oldestAddress = '';
+      let oldestSeen = Date.now();
+      this.discoveredDevices.forEach((device: CrossDeviceDiscoveredDevice, key: string) => {
+        if (device.lastSeen <= oldestSeen) {
+          oldestSeen = device.lastSeen;
+          oldestAddress = key;
+        }
+      });
+      if (oldestAddress.length > 0) {
+        this.discoveredDevices.delete(oldestAddress);
+      }
+    }
+    this.status = `已发现 ${message.deviceName}`;
+    this.notify();
+  }
+
+  private discoveredDeviceList(): CrossDeviceDiscoveredDevice[] {
+    return Array.from(this.discoveredDevices.values())
+      .sort((left: CrossDeviceDiscoveredDevice, right: CrossDeviceDiscoveredDevice): number => {
+        return right.lastSeen - left.lastSeen;
+      })
+      .slice(0, DISCOVERY_DEVICE_LIMIT);
+  }
+
+  private wait(milliseconds: number): Promise<void> {
+    return new Promise<void>((resolve: () => void) => {
+      setTimeout(resolve, milliseconds);
+    });
   }
 
   static async connect(address: string, token: string, deviceName: string): Promise<void> {
@@ -147,6 +308,7 @@ export class PhoneLinkService {
     service.settings.address = host;
     service.settings.token = pairingToken;
     service.settings.deviceName = name;
+    service.stopDiscovery();
     await service.saveSettings();
     service.detachClient();
     const client = socket.constructTCPSocketInstance();
@@ -201,6 +363,8 @@ export class PhoneLinkService {
 
   static shutdown(): void {
     PhoneLinkService.disconnect();
+    PhoneLinkService.service.stopDiscovery();
+    PhoneLinkService.service.discoveredDevices.clear();
     PhoneLinkService.service.listeners = [];
   }
 

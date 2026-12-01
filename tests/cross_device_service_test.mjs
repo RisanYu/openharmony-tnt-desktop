@@ -39,12 +39,16 @@ function createHarness(options = {}) {
   const preferenceValues = new Map();
   const launched = [];
   const clients = [];
+  const udpSockets = [];
+  const udpPorts = new Map();
   const timers = new Map();
   const realNow = Date.now.bind(Date);
   let nowOffset = 0;
   let nextFd = 1;
   let nextTimer = 1;
   let serverEndpoint;
+  let desktopDiscovery;
+  let nextUdpPort = 45000;
   let lastPair;
 
   const store = {
@@ -201,6 +205,70 @@ function createHarness(options = {}) {
     }
   }
 
+  class UdpSocket {
+    constructor() {
+      this.handlers = new Map();
+      this.sent = [];
+      this.closed = false;
+      this.port = 0;
+      this.extraOptions = undefined;
+      udpSockets.push(this);
+    }
+    on(name, handler) {
+      this.handlers.set(name, handler);
+    }
+    emit(name, value) {
+      this.handlers.get(name)?.(value);
+    }
+    async bind({ port }) {
+      assert.equal(this.closed, false);
+      this.port = port || nextUdpPort++;
+      udpPorts.set(this.port, this);
+      if (port === 18082) {
+        desktopDiscovery = this;
+      }
+    }
+    async setExtraOptions(options) {
+      this.extraOptions = options;
+    }
+    async send({ data, address }) {
+      if (this.closed) {
+        throw new Error('closed UDP socket');
+      }
+      this.sent.push({ data: new Uint8Array(data).slice().buffer, address: { ...address } });
+      if (address.address === '255.255.255.255') {
+        queueMicrotask(() => {
+          if (!this.closed && desktopDiscovery !== undefined && !desktopDiscovery.closed) {
+            desktopDiscovery.emit('message', {
+              message: data,
+              remoteInfo: { address: '192.168.1.20', port: this.port }
+            });
+          }
+        });
+        return;
+      }
+      const target = udpPorts.get(address.port);
+      queueMicrotask(() => {
+        if (!this.closed && target !== undefined && !target.closed) {
+          target.emit('message', {
+            message: data,
+            remoteInfo: { address: '192.168.1.10', port: this.port }
+          });
+        }
+      });
+    }
+    async close() {
+      if (this.closed) {
+        return;
+      }
+      this.closed = true;
+      udpPorts.delete(this.port);
+      if (desktopDiscovery === this) {
+        desktopDiscovery = undefined;
+      }
+    }
+  }
+
   function connectPair(client) {
     const server = new Endpoint(client.sourceAddress);
     client.remote = server;
@@ -252,7 +320,8 @@ function createHarness(options = {}) {
     fs,
     socket: {
       constructTCPSocketServerInstance() { return new Server(); },
-      constructTCPSocketInstance() { return new Client(); }
+      constructTCPSocketInstance() { return new Client(); },
+      constructUDPSocketInstance() { return new UdpSocket(); }
     },
     preferences: { async getPreferences() { return store; } },
     launcherBundleManager: {
@@ -343,6 +412,38 @@ function createHarness(options = {}) {
       return lastPair;
     }
   };
+}
+
+async function testLanDiscoveryRequiresExplicitPairing() {
+  const harness = createHarness();
+  await harness.initialize();
+  assert.equal(harness.desktopService.getSnapshot().discoveryEnabled, false);
+  await harness.desktopService.setDiscoveryEnabled(true);
+  assert.equal(harness.desktopService.getSnapshot().discoveryEnabled, true);
+
+  const scanning = harness.phoneService.discoverDesktops();
+  await settle();
+  assert.equal(harness.phoneService.getSnapshot().discoveryScanning, true);
+  assert.equal(harness.phoneService.getSnapshot().discoveredDevices.length, 1);
+  assert.equal(harness.phoneService.getSnapshot().discoveredDevices[0].address, '192.168.1.10');
+  assert.equal(harness.desktopService.getSnapshot().discoveredDevices.length, 1);
+  assert.equal(harness.desktopService.getSnapshot().discoveredDevices[0].name, 'Revolution 手机');
+  assert.equal(harness.desktopService.getSnapshot().paired, false);
+  assert.equal(harness.phoneService.getSnapshot().paired, false);
+
+  harness.fireTimers(800);
+  await settle();
+  harness.fireTimers(800);
+  await settle();
+  harness.fireTimers(1600);
+  await settle();
+  await scanning;
+  assert.equal(harness.phoneService.getSnapshot().discoveryScanning, false);
+  assert.equal(harness.phoneService.getSnapshot().discoveredDevices.length, 1);
+
+  await harness.desktopService.setDiscoveryEnabled(false);
+  assert.equal(harness.desktopService.getSnapshot().discoveryEnabled, false);
+  assert.equal(harness.desktopService.getSnapshot().discoveredDevices.length, 0);
 }
 
 async function testPairingRotationAndCommands() {
@@ -705,6 +806,7 @@ async function testReceivedFilesAreAtomicAndIdentitySafe() {
 }
 
 const tests = [
+  testLanDiscoveryRequiresExplicitPairing,
   testPairingRotationAndCommands,
   testBidirectionalTransfersAndExport,
   testIncomingValidationBeforeWrites,

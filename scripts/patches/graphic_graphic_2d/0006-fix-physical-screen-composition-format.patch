@@ -1,0 +1,39 @@
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_base_render_util.h b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_base_render_util.h
+index 2eaef16add..8990dd5e96 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_base_render_util.h
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_base_render_util.h
+@@ -143,7 +143,7 @@ public:
+     static bool IsBufferValid(const sptr<SurfaceBuffer>& buffer);
+     static BufferRequestConfig GetFrameBufferRequestConfig(const ScreenInfo& screenInfo, bool isPhysical = true,
+         GraphicColorGamut colorGamut = GRAPHIC_COLOR_GAMUT_SRGB,
+-        GraphicPixelFormat pixelFormat = GRAPHIC_PIXEL_FMT_RGBA_8888);
++        GraphicPixelFormat pixelFormat = GRAPHIC_PIXEL_FMT_BGRA_8888);
+ 
+ #ifndef USE_ROSEN_DRAWING
+     static SkMatrix GetSurfaceTransformMatrix(GraphicTransformType rotationTransform, const RectF& bounds);
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_hardware_thread.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_hardware_thread.cpp
+index d03ec6f6f5..4c7b7ca59e 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_hardware_thread.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_hardware_thread.cpp
+@@ -785,7 +785,7 @@ GraphicColorGamut RSHardwareThread::ComputeTargetColorGamut(const std::vector<La
+ GraphicPixelFormat RSHardwareThread::ComputeTargetPixelFormat(const std::vector<LayerInfoPtr>& layers)
+ {
+     using namespace HDI::Display::Graphic::Common::V1_0;
+-    GraphicPixelFormat pixelFormat = GRAPHIC_PIXEL_FMT_RGBA_8888;
++    GraphicPixelFormat pixelFormat = GRAPHIC_PIXEL_FMT_BGRA_8888;
+     for (auto& layer : layers) {
+         auto buffer = layer->GetBuffer();
+         if (buffer == nullptr) {
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_uni_render_visitor.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_uni_render_visitor.cpp
+index 7512f8cc0a..3e26da4a40 100644
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_uni_render_visitor.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_uni_render_visitor.cpp
+@@ -834,7 +834,7 @@ void RSUniRenderVisitor::PrepareDisplayRenderNode(RSDisplayRenderNode& node)
+     isParallel_ = false;
+     newColorSpace_ = GRAPHIC_COLOR_GAMUT_SRGB;
+     hasFingerprint_ = false;
+-    newPixelFormat_ = GRAPHIC_PIXEL_FMT_RGBA_8888;
++    newPixelFormat_ = screenInfo_.pixelFormat;
+ #if defined(RS_ENABLE_PARALLEL_RENDER) && (defined (RS_ENABLE_GL) || defined (RS_ENABLE_VK))
+     ParallelPrepareDisplayRenderNodeChildrens(node);
+ #else

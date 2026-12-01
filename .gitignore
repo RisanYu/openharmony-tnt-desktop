@@ -1,5 +1,8 @@
 .work/
 .research/
+stage*.ppm
+stage*.png
+
 vibe_images/
 dist/
 __pycache__/

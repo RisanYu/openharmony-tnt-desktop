@@ -1,6 +1,6 @@
 import common from '@ohos.app.ability.common';
 import picker from '@ohos.file.picker';
-import { CrossDeviceApp } from '../services/CrossDeviceProtocol';
+import { CrossDeviceApp, CrossDeviceDiscoveredDevice } from '../services/CrossDeviceProtocol';
 import { PhoneLinkService, PhoneLinkSnapshot } from '../services/PhoneLinkService';
 
 @Entry
@@ -19,6 +19,8 @@ struct Index {
   @State receivedId: string = '';
   @State connecting: boolean = false;
   @State settingsLoaded: boolean = false;
+  @State discoveryScanning: boolean = false;
+  @State discoveredDesktops: CrossDeviceDiscoveredDevice[] = [];
   @State manualApps: CrossDeviceApp[] = [];
   @State appName: string = '';
   @State bundleName: string = '';
@@ -68,6 +70,45 @@ struct Index {
         .fontColor('#555B66')
         .width('100%')
         .margin({ top: 18, bottom: 10 })
+
+      Button(this.discoveryScanning ? '正在发现电脑…' : '发现局域网电脑')
+        .width('100%')
+        .height(42)
+        .fontSize(13)
+        .backgroundColor('#202329')
+        .margin({ bottom: 12 })
+        .enabled(!this.connecting && !this.discoveryScanning)
+        .onClick(() => this.discoverDesktops())
+
+      if (this.discoveredDesktops.length > 0) {
+        ForEach(this.discoveredDesktops.slice(0, 4), (device: CrossDeviceDiscoveredDevice) => {
+          Row() {
+            Column() {
+              Text(device.name)
+                .fontSize(13)
+                .fontColor('#202329')
+              Text(device.address)
+                .fontSize(10)
+                .fontColor('#858A93')
+                .margin({ top: 3 })
+            }
+            .layoutWeight(1)
+            Text('使用')
+              .fontSize(11)
+              .fontColor('#C92A32')
+              .padding({ left: 12, right: 8, top: 8, bottom: 8 })
+              .onClick(() => {
+                this.address = device.address;
+                this.status = `已选择 ${device.name}，请输入配对码`;
+              })
+          }
+          .width('100%')
+          .padding(11)
+          .margin({ bottom: 7 })
+          .borderRadius(10)
+          .backgroundColor('#FFFFFF8C')
+        })
+      }
 
       Scroll() {
         Column() {
@@ -243,7 +284,7 @@ struct Index {
             .backgroundColor('#FFFFFF8C')
           })
 
-          Text('仅支持已实现的局域网配对、双向文件传输和桌面请求打开手机应用。远程画面与输入注入仍需要系统级能力，尚未作为已验证功能。无线 TNT 使用明文局域网传输，尚未提供端到端加密，请勿在不可信网络中传输敏感文件。配对码与设置保存在本机，未加密。')
+          Text('仅支持已实现的局域网发现、配对、双向文件传输和桌面请求打开手机应用。远程画面与输入注入仍需要系统级能力，尚未作为已验证功能。发现使用项目开放的 UDP 协议，不等同于华为分享或私有软总线；其他平台需实现同一协议或使用伴端应用。无线 TNT 使用明文局域网传输，尚未提供端到端加密，请勿在不可信网络中传输敏感文件。配对码与设置保存在本机，未加密。')
             .fontSize(10)
             .fontColor('#858A93')
             .lineHeight(16)
@@ -273,6 +314,8 @@ struct Index {
     this.receivedPath = snapshot.receivedPath;
     this.receivedName = snapshot.receivedName;
     this.receivedId = snapshot.receivedId;
+    this.discoveryScanning = snapshot.discoveryScanning;
+    this.discoveredDesktops = snapshot.discoveredDevices;
     this.manualApps = snapshot.settings.manualApps;
     if (!this.settingsLoaded) {
       this.address = snapshot.settings.address;
@@ -280,6 +323,12 @@ struct Index {
       this.deviceName = snapshot.settings.deviceName;
       this.settingsLoaded = true;
     }
+  }
+
+  private discoverDesktops(): void {
+    PhoneLinkService.discoverDesktops().catch((error: Error) => {
+      this.status = error.message || '局域网发现失败';
+    });
   }
 
   private connect(): void {

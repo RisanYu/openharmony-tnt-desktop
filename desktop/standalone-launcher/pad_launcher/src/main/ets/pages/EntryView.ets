@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 import app from '@system.app';
-import display from '@ohos.display';
 import missionManager from '@ohos.app.ability.missionManager';
 import preferences from '@ohos.data.preferences';
 import http from '@ohos.net.http';
@@ -9,11 +8,14 @@ import fs from '@ohos.file.fs';
 import util from '@ohos.util';
 import abilityAccessCtrl from '@ohos.abilityAccessCtrl';
 import picker from '@ohos.file.picker';
+import pasteboard from '@ohos.pasteboard';
 import { KeyCode } from '@ohos.multimodalInput.keyCode';
 import { BusinessError } from '@ohos.base';
+import UDC from '@ohos.data.unifiedDataChannel';
+import UTD from '@ohos.data.uniformTypeDescriptor';
 import { AppDescriptor, DesktopServices } from "../services/DesktopServices";
 import { CrossDeviceService, CrossDeviceSnapshot } from '../services/CrossDeviceService';
-import { CrossDeviceApp } from '../services/CrossDeviceProtocol';
+import { CrossDeviceApp, CrossDeviceDiscoveredDevice } from '../services/CrossDeviceProtocol';
 import {
   AgentContextConfig,
   AgentPermissionMode,
@@ -56,7 +58,18 @@ interface QuickNote {
   important?: boolean;
 }
 
+type AiProviderId = 'openai' | 'qwen' | 'deepseek' | 'custom';
+
+interface AiProvider {
+  id: AiProviderId;
+  name: string;
+  baseUrl: string;
+  model: string;
+  voice: boolean;
+}
+
 interface AiConfig {
+  provider: AiProviderId;
   baseUrl: string;
   apiKey: string;
   model: string;
@@ -124,7 +137,15 @@ const CTO_SYSTEM_PROMPT = [
   '不确定时明确写出假设，不要用泛泛建议代替可执行步骤。'
 ].join('\n');
 
+const AI_PROVIDERS: AiProvider[] = [
+  { id: 'openai', name: 'OpenAI', baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini', voice: true },
+  { id: 'qwen', name: '通义千问 Qwen', baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus', voice: false },
+  { id: 'deepseek', name: 'DeepSeek', baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat', voice: false },
+  { id: 'custom', name: '自定义兼容服务', baseUrl: '', model: '', voice: true }
+];
+
 const DEFAULT_AI_CONFIG: AiConfig = {
+  provider: 'openai',
   baseUrl: 'https://api.openai.com/v1',
   apiKey: '',
   model: 'gpt-4o-mini',
@@ -141,6 +162,7 @@ const DEFAULT_AI_CONFIG: AiConfig = {
 
 function createDefaultAiConfig(): AiConfig {
   return {
+    provider: DEFAULT_AI_CONFIG.provider,
     baseUrl: DEFAULT_AI_CONFIG.baseUrl,
     apiKey: DEFAULT_AI_CONFIG.apiKey,
     model: DEFAULT_AI_CONFIG.model,
@@ -168,6 +190,7 @@ const FAINT = '#87857F';
 const ACCENT = '#C92A32';
 const CAPSULE = '#7189DD';
 const CAPSULE_LIGHT = '#B9C9FF';
+const TOUCH_PAD_SOURCE = 2;
 const LINE = '#FFFFFF16';
 
 @Entry
@@ -178,6 +201,7 @@ struct EntryView {
   @State pins: string[] = [];
   @State tasks: DesktopTask[] = [];
   @State tab: DesktopTab = 'workspace';
+  @State taskViewMode: 'oneStep' | 'tasks' = 'oneStep';
   @State query: string = '';
   @State selected: DesktopApp | undefined = undefined;
   @State searchOpen: boolean = false;
@@ -204,12 +228,23 @@ struct EntryView {
   @State noteDraft: string = '';
   @State editingNoteId: number | undefined = undefined;
   @State noteFilter: 'active' | 'done' = 'active';
+  @State bangOpen: boolean = false;
+  @State bangWords: string[] = [];
+  @State bangSource: string = '';
   @State screenWidth: number = 1280;
   @State screenHeight: number = 720;
+  @State wallpaperIndex: number = AppStorage.get<number>('duo_wallpaper_index') || 0;
+  @State wallpaper: string = 'tnt-desktop-wallpaper.jpg';
   @State clock: string = '';
   @State date: string = '';
   @State loadError: string = '';
   @State toast: string = '';
+  private padGestureStartX: number = 0;
+  private padGestureStartY: number = 0;
+  private padGestureFingers: number = 0;
+  private padGestureActive: boolean = false;
+  private padGestureUsed: boolean = false;
+  private readonly wallpapers: string[] = ['tnt-desktop-wallpaper.jpg', 'tnt-meeting-wallpaper.jpg'];
   private timer: number = -1;
   private toastTimer: number = -1;
   private noteStorePromise?: Promise<preferences.Preferences>;
@@ -234,6 +269,8 @@ struct EntryView {
   private destroyed: boolean = false;
   private crossDeviceListener?: (snapshot: CrossDeviceSnapshot) => void;
   private missionRequestId: number = 0;
+  private talkTimer: number = -1;
+  private talkActive: boolean = false;
   
 
   compact(): boolean {
@@ -317,7 +354,8 @@ struct EntryView {
 
   aboutToAppear(): void {
     this.destroyed = false;
-    this.updateDisplay();
+    this.wallpaperIndex = Math.max(0, Math.min(this.wallpapers.length - 1, this.wallpaperIndex));
+    this.wallpaper = this.wallpapers[this.wallpaperIndex];
     this.updateClock();
     this.timer = setInterval(() => this.updateClock(), 1000);
     const savedPins = AppStorage.get<string[]>('duo_desktop_pins');
@@ -363,6 +401,11 @@ struct EntryView {
       clearTimeout(this.aiPanelTimer);
       this.aiPanelTimer = -1;
     }
+    if (this.talkTimer >= 0) {
+      clearTimeout(this.talkTimer);
+      this.talkTimer = -1;
+    }
+    this.talkActive = false;
     if (this.crossDeviceListener) {
       CrossDeviceService.removeListener(this.crossDeviceListener);
       this.crossDeviceListener = undefined;
@@ -374,23 +417,6 @@ struct EntryView {
     this.stopAiRequest();
     this.stopVoiceRecording(false);
     this.releaseAudioPlayer();
-  }
-
-  private updateDisplay(): void {
-    try {
-      const currentDisplay = display.getDefaultDisplaySync();
-      this.screenWidth = px2vp(currentDisplay.width);
-      this.screenHeight = px2vp(currentDisplay.height);
-    } catch (error) {
-      const width = 0;
-      const height = 0;
-      if (Number.isFinite(width) && width > 0) {
-        this.screenWidth = px2vp(width);
-      }
-      if (Number.isFinite(height) && height > 0) {
-        this.screenHeight = px2vp(height);
-      }
-    }
   }
 
   private updateClock(): void {
@@ -729,6 +755,62 @@ struct EntryView {
     }).catch(() => this.notify('未选择保存位置'));
   }
 
+  private openBigBang(text: string): void {
+    const words = text.split(/[\s,，。.;；:：!?！？、()（）\[\]【】]+/)
+      .map((word) => word.trim())
+      .filter((word) => word.length > 0);
+    if (words.length === 0) {
+      this.notify('这段文字没有可拆分的词');
+      return;
+    }
+    this.bangSource = text;
+    this.bangWords = Array.from(new Set(words)).slice(0, 80);
+    this.bangOpen = true;
+  }
+
+  private async copyBangWord(word: string): Promise<void> {
+    try {
+      const data = pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, word);
+      await pasteboard.getSystemPasteboard().setData(data);
+      this.notify(`已复制「${word}」`);
+    } catch (error) {
+      this.notify('复制失败');
+    }
+  }
+
+  private startTalk(): void {
+    if (this.talkActive) {
+      return;
+    }
+    this.talkActive = true;
+    if (!this.aiOpen) {
+      this.openAi();
+    }
+    if (this.talkTimer >= 0) {
+      clearTimeout(this.talkTimer);
+    }
+    this.talkTimer = setTimeout(() => {
+      this.talkTimer = -1;
+      if (!this.destroyed && this.talkActive && this.aiOpen && this.aiTab === 'chat') {
+        this.toggleVoiceRecording();
+      }
+    }, 320);
+  }
+
+  private stopTalk(): void {
+    if (!this.talkActive) {
+      return;
+    }
+    this.talkActive = false;
+    if (this.talkTimer >= 0) {
+      clearTimeout(this.talkTimer);
+      this.talkTimer = -1;
+    }
+    if (this.voiceRecording) {
+      this.stopVoiceRecording();
+    }
+  }
+
   private openAi(): void {
     this.aiOpen = true;
     this.aiPanelMounted = true;
@@ -750,7 +832,16 @@ struct EntryView {
     });
   }
 
-  private showTasks(): void {
+  private showOneStep(): void {
+    this.showTaskView('oneStep');
+  }
+
+  private showTaskManager(): void {
+    this.showTaskView('tasks');
+  }
+
+  private showTaskView(mode: 'oneStep' | 'tasks'): void {
+    this.taskViewMode = mode;
     this.tab = 'tasks';
     this.searchOpen = false;
     this.notesOpen = false;
@@ -887,6 +978,7 @@ struct EntryView {
       if (!store || this.destroyed) {
         return;
       }
+      const provider = await store.get('provider', DEFAULT_AI_CONFIG.provider);
       const baseUrl = await store.get('base_url', DEFAULT_AI_CONFIG.baseUrl);
       const apiKey = await store.get('api_key', DEFAULT_AI_CONFIG.apiKey);
       const model = await store.get('model', DEFAULT_AI_CONFIG.model);
@@ -903,6 +995,7 @@ struct EntryView {
         return;
       }
       this.aiConfig = {
+        provider: this.aiProvider(typeof provider === 'string' ? provider : DEFAULT_AI_CONFIG.provider).id,
         baseUrl: typeof baseUrl === 'string' ? baseUrl : DEFAULT_AI_CONFIG.baseUrl,
         apiKey: typeof apiKey === 'string' ? apiKey : DEFAULT_AI_CONFIG.apiKey,
         model: typeof model === 'string' ? model : DEFAULT_AI_CONFIG.model,
@@ -917,13 +1010,30 @@ struct EntryView {
         workspacePath: typeof workspacePath === 'string' ? workspacePath : DEFAULT_AI_CONFIG.workspacePath
       };
       if (!this.validateAiBaseUrl()) {
-        this.aiConfig.baseUrl = DEFAULT_AI_CONFIG.baseUrl;
+        this.aiConfig.baseUrl = this.aiProvider(this.aiConfig.provider).baseUrl || DEFAULT_AI_CONFIG.baseUrl;
+      }
+      if (!this.aiProvider(this.aiConfig.provider).voice) {
+        this.aiConfig.voiceReply = false;
       }
     } catch (error) {
       if (!this.destroyed) {
         this.notify(`AI 配置读取失败：${(error as BusinessError).message || '未知错误'}`);
       }
     }
+  }
+
+  private aiProvider(id: string): AiProvider {
+    return AI_PROVIDERS.find((item) => item.id === id) || AI_PROVIDERS[AI_PROVIDERS.length - 1];
+  }
+
+  private selectAiProvider(id: string): void {
+    const provider = this.aiProvider(id);
+    const custom = id === 'custom' ? this.aiConfig.baseUrl : '';
+    this.aiConfig.provider = provider.id;
+    this.aiConfig.baseUrl = provider.baseUrl || custom;
+    this.aiConfig.model = provider.model || this.aiConfig.model;
+    this.aiConfig.voiceReply = provider.voice && this.aiConfig.voiceReply;
+    this.aiError = '';
   }
 
   private validateAiBaseUrl(): boolean {
@@ -954,11 +1064,15 @@ struct EntryView {
     this.aiConfig.ttsVoice = this.aiConfig.ttsVoice.trim() || DEFAULT_AI_CONFIG.ttsVoice;
     this.aiConfig.apiKey = this.aiConfig.apiKey.trim();
     this.aiConfig.workspacePath = this.aiConfig.workspacePath.trim();
+    if (!this.aiProvider(this.aiConfig.provider).voice) {
+      this.aiConfig.voiceReply = false;
+    }
     try {
       const store = await this.aiStorePromise;
       if (!store) {
         return;
       }
+      await store.put('provider', this.aiConfig.provider);
       await store.put('base_url', this.aiConfig.baseUrl);
       await store.put('api_key', this.aiConfig.apiKey);
       await store.put('model', this.aiConfig.model);
@@ -1311,6 +1425,11 @@ struct EntryView {
   }
 
   private async toggleVoiceRecording(): Promise<void> {
+    if (!this.aiProvider(this.aiConfig.provider).voice) {
+      this.aiTab = 'settings';
+      this.aiError = '当前服务商预设未提供兼容语音接口，请切换 OpenAI 或自定义音频兼容服务';
+      return;
+    }
     if (this.voiceRecording) {
       this.stopVoiceRecording();
       return;
@@ -2061,16 +2180,16 @@ struct EntryView {
         Row() {
           Column() {
             Row() {
-              Text('一步')
+              Text(this.taskViewMode === 'oneStep' ? '一步' : '任务管理器')
                 .fontSize(31)
                 .fontColor(INK)
                 .fontWeight(FontWeight.Lighter)
-              Text('台前调度')
+              Text(this.taskViewMode === 'oneStep' ? '台前调度' : '最近任务')
                 .fontSize(14)
                 .fontColor(ACCENT)
                 .margin({ left: 12, top: 12 })
             }
-            Text('恢复原任务状态，点按切回前台，按结束释放后台任务')
+            Text(this.taskViewMode === 'oneStep' ? '恢复原任务状态，点按切回前台，按结束释放后台任务' : '查看运行中的任务，点按切回前台或结束后台任务')
               .fontSize(12)
               .fontColor(MUTED)
               .margin({ top: 8 })
@@ -2256,6 +2375,114 @@ struct EntryView {
     .shadow({ radius: 28, color: '#00000066', offsetX: 0, offsetY: 14 })
   }
 
+  private capsuleDragData(text: string): UDC.UnifiedData {
+    const plainText = new UDC.PlainText();
+    plainText.abstract = '闪念胶囊';
+    plainText.textContent = text;
+    return new UDC.UnifiedData(plainText);
+  }
+
+  private dropText(event?: DragEvent): string {
+    if (!event) {
+      return '';
+    }
+    try {
+      const records = event.getData().getRecords();
+      for (const record of records) {
+        if (record.getType() === UTD.UniformDataType.PLAIN_TEXT) {
+          const plainText = record as UDC.PlainText;
+          if (typeof plainText.textContent === 'string') {
+            return plainText.textContent;
+          }
+        }
+      }
+    } catch (error) {
+      this.notify('未能读取拖入的文本');
+    }
+    return '';
+  }
+
+  private acceptCapsuleText(event?: DragEvent): void {
+    const text = this.dropText(event);
+    if (text.length === 0) {
+      event?.setResult(DragResult.DRAG_FAILED);
+      return;
+    }
+    this.aiDraft = this.aiDraft.length > 0 ? `${this.aiDraft}\n${text}` : text;
+    event?.setResult(DragResult.DRAG_SUCCESSFUL);
+    this.notify('闪念胶囊已放入 AI 输入框');
+  }
+
+  private touchCentroid(event: TouchEvent): number[] {
+    if (!event.touches || event.touches.length === 0) {
+      return [0, 0];
+    }
+    let x = 0;
+    let y = 0;
+    for (const touch of event.touches) {
+      x += touch.windowX;
+      y += touch.windowY;
+    }
+    return [x / event.touches.length, y / event.touches.length];
+  }
+
+  private handlePadGesture(event: TouchEvent): void {
+    if (event.source !== TOUCH_PAD_SOURCE) {
+      this.padGestureActive = false;
+      return;
+    }
+    const fingers = event.touches ? event.touches.length : 0;
+    if (event.type === TouchType.Down) {
+      if (fingers < 2 || fingers > 3) {
+        this.padGestureActive = false;
+        return;
+      }
+      const centroid = this.touchCentroid(event);
+      this.padGestureStartX = centroid[0];
+      this.padGestureStartY = centroid[1];
+      this.padGestureFingers = fingers;
+      this.padGestureActive = true;
+      this.padGestureUsed = false;
+      return;
+    }
+    if (!this.padGestureActive) {
+      return;
+    }
+    if (event.type === TouchType.Up || event.type === TouchType.Cancel || fingers === 0) {
+      this.padGestureActive = false;
+      return;
+    }
+    if (event.type !== TouchType.Move || fingers !== this.padGestureFingers || this.padGestureUsed) {
+      return;
+    }
+    const centroid = this.touchCentroid(event);
+    const dx = centroid[0] - this.padGestureStartX;
+    const dy = centroid[1] - this.padGestureStartY;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 80) {
+      return;
+    }
+    this.padGestureUsed = true;
+    if (this.padGestureFingers === 2 && dx > 0 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      this.openAi();
+    } else if (this.padGestureFingers === 3 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      this.cycleWallpaper(dx < 0 ? 1 : -1);
+    } else if (this.padGestureFingers === 3) {
+      if (dy > 0) {
+        this.showOneStep();
+      } else {
+        this.showTaskManager();
+      }
+    }
+  }
+
+  private cycleWallpaper(direction: number): void {
+    const count = this.wallpapers.length;
+    this.wallpaperIndex = (this.wallpaperIndex + direction + count) % count;
+    this.wallpaper = this.wallpapers[this.wallpaperIndex];
+    AppStorage.setOrCreate('duo_wallpaper_index', this.wallpaperIndex);
+    this.notify(`壁纸 ${this.wallpaperIndex + 1}/${count}`);
+  }
+
   @Builder
   private capsuleCard(note: QuickNote) {
     Column() {
@@ -2332,6 +2559,13 @@ struct EntryView {
     .margin({ bottom: 9 })
     .borderRadius(16)
     .backgroundColor(note.done === true ? '#40538FC0' : '#647FD9F0')
+    .draggable(true)
+    .gesture(LongPressGesture({ duration: 480 })
+      .onAction(() => this.openBigBang(note.text)))
+    .onDragStart((event: DragEvent) => {
+      event.setData(this.capsuleDragData(note.text));
+      return { extraInfo: note.id.toString() };
+    })
     .border({
       width: 1,
       color: note.done === true ? '#AAB6D840' : (note.important === true ? '#FFB4B470' : '#B8C9FF60')
@@ -2584,6 +2818,55 @@ struct EntryView {
         .fontColor('#555B66')
         .margin({ top: 20 })
 
+      Button(this.crossDevice.discoveryEnabled ? '关闭局域网发现' : '开启局域网发现')
+        .width('100%')
+        .height(40)
+        .fontSize(12)
+        .backgroundColor(this.crossDevice.discoveryEnabled ? '#C92A3212' : '#202329')
+        .fontColor(this.crossDevice.discoveryEnabled ? '#C92A32' : '#FFFFFF')
+        .margin({ top: 12 })
+        .onClick(() => {
+          void CrossDeviceService.setDiscoveryEnabled(!this.crossDevice.discoveryEnabled).catch((error: Error) => {
+            this.notify(error.message || '局域网发现设置失败');
+          });
+        })
+      Text(this.crossDevice.discoveryStatus)
+        .fontSize(10)
+        .fontColor('#777D87')
+        .width('100%')
+        .margin({ top: 6 })
+
+      if (this.crossDevice.discoveredDevices.length > 0) {
+        Text('已发现手机')
+          .fontSize(11)
+          .fontColor('#202329')
+          .fontWeight(FontWeight.Medium)
+          .width('100%')
+          .margin({ top: 12, bottom: 6 })
+        ForEach(this.crossDevice.discoveredDevices.slice(0, 4), (device: CrossDeviceDiscoveredDevice) => {
+          Row() {
+            Column() {
+              Text(device.name)
+                .fontSize(11)
+                .fontColor('#202329')
+              Text(device.address)
+                .fontSize(9)
+                .fontColor('#858A93')
+                .margin({ top: 2 })
+            }
+            .layoutWeight(1)
+            Text('待配对')
+              .fontSize(10)
+              .fontColor('#777D87')
+          }
+          .width('100%')
+          .padding({ left: 12, right: 12, top: 9, bottom: 9 })
+          .margin({ top: 5 })
+          .borderRadius(10)
+          .backgroundColor('#FFFFFF8C')
+        })
+      }
+
       Column() {
         Text('手机配对码')
           .fontSize(10)
@@ -2594,7 +2877,7 @@ struct EntryView {
           .fontWeight(FontWeight.Bold)
           .letterSpacing(4)
           .margin({ top: 4 })
-        Text('手机与电脑连接同一局域网，在 Revolution 手机伴端输入电脑 IP 和此配对码。桌面监听端口 18081。')
+        Text('手机与电脑连接同一局域网，在 Revolution 手机伴端中可自动发现电脑，也可手动输入 IP；配对仍需输入此配对码。桌面监听端口 18081，发现端口 18082。')
           .fontSize(11)
           .fontColor('#6B7079')
           .lineHeight(18)
@@ -2700,11 +2983,16 @@ struct EntryView {
           .fontColor('#C92A32')
           .onClick(() => this.exportCrossDeviceFile())
       }
-      Text('当前支持局域网配对、双向文件传输、在桌面请求打开手机应用。远程画面与输入注入仍需系统级能力，尚未作为已验证功能。')
+      Text('当前支持局域网发现、配对、双向文件传输、在桌面请求打开手机应用。远程画面与输入注入仍需系统级能力，尚未作为已验证功能。')
         .fontSize(10)
         .fontColor('#858A93')
         .lineHeight(16)
         .margin({ top: 12 })
+      Text('发现功能使用项目开放的 UDP 协议，不等同于华为分享、CastEngine 或私有软总线；其他平台需实现同一协议或使用伴端应用。')
+        .fontSize(10)
+        .fontColor('#858A93')
+        .lineHeight(16)
+        .margin({ top: 8 })
       Text('无线 TNT 使用明文局域网传输，尚未提供端到端加密。请勿在不可信网络中传输敏感文件；配对码与本机设置未加密保存。')
         .fontSize(10)
         .fontColor('#C92A32')
@@ -2825,6 +3113,10 @@ struct EntryView {
           .onChange((value: string) => {
             this.aiDraft = value;
           })
+          .allowDrop([UTD.UniformDataType.PLAIN_TEXT])
+          .onDrop((event?: DragEvent) => {
+            this.acceptCapsuleText(event);
+          })
           .onSubmit(() => this.sendAiMessage())
         Row() {
           Text(this.aiBusy ? '停止' : '发送')
@@ -2867,6 +3159,29 @@ struct EntryView {
       } else {
         Scroll() {
           Column() {
+            Text('API 服务商')
+              .fontSize(10)
+              .fontColor(CAPSULE_LIGHT)
+            Flex({ wrap: FlexWrap.Wrap }) {
+              ForEach(AI_PROVIDERS, (provider: AiProvider) => {
+                Text(provider.name)
+                  .fontSize(10)
+                  .fontColor(this.aiConfig.provider === provider.id ? Color.White : INK)
+                  .backgroundColor(this.aiConfig.provider === provider.id ? ACCENT : '#FFFFFF14')
+                  .borderRadius(8)
+                  .padding({ left: 10, right: 10, top: 7, bottom: 7 })
+                  .margin({ right: 6, top: 6 })
+                  .onClick(() => this.selectAiProvider(provider.id))
+              })
+            }
+            .width('100%')
+            .margin({ top: 5 })
+            Text(this.aiProvider(this.aiConfig.provider).voice
+              ? '语音功能需要服务商同时兼容音频转写与语音合成接口。'
+              : '此预设用于文本对话；语音输入和回复请使用 OpenAI 或兼容音频接口的自定义服务。')
+              .fontSize(9)
+              .fontColor(CAPSULE_LIGHT)
+              .margin({ top: 6 })
             Text('API 地址')
               .fontSize(10)
               .fontColor(CAPSULE_LIGHT)
@@ -2972,6 +3287,7 @@ struct EntryView {
                 .fontColor(INK)
                 .layoutWeight(1)
               Toggle({ type: ToggleType.Switch, isOn: this.aiConfig.voiceReply })
+                .enabled(this.aiProvider(this.aiConfig.provider).voice)
                 .width(42)
                 .height(24)
                 .selectedColor('#B3261E')
@@ -3144,7 +3460,7 @@ struct EntryView {
 
   build() {
     Stack() {
-      Image($rawfile('tnt-desktop-wallpaper.jpg'))
+      Image($rawfile(this.wallpaper))
         .width('100%')
         .height('100%')
         .objectFit(ImageFit.Cover)
@@ -3169,7 +3485,7 @@ struct EntryView {
         if (!this.compact()) {
           Row() {
             this.dockButton('01', '应用', this.tab === 'apps', () => this.openApps())
-            this.dockButton('03', '一步', this.tab === 'tasks', () => this.showTasks())
+            this.dockButton('03', '一步', this.tab === 'tasks' && this.taskViewMode === 'oneStep', () => this.showOneStep())
 
             Blank()
 
@@ -3226,7 +3542,7 @@ struct EntryView {
 
           this.dockButton('01', '工作台', this.tab === 'workspace', () => this.openWorkspace())
           this.dockButton('02', '应用', this.tab === 'apps', () => this.openApps())
-          this.dockButton('03', '一步', this.tab === 'tasks', () => this.showTasks())
+          this.dockButton('03', '一步', this.tab === 'tasks' && this.taskViewMode === 'oneStep', () => this.showOneStep())
 
           Divider()
             .height(28)
@@ -3312,6 +3628,68 @@ struct EntryView {
           Column() {
             this.notesPanel()
           }
+          .hitTestBehavior(HitTestMode.Block)
+        }
+        .width('100%')
+        .height('100%')
+      }
+
+      if (this.bangOpen) {
+        Stack() {
+          Column()
+            .width('100%')
+            .height('100%')
+            .backgroundColor('#090B0FC8')
+            .onClick(() => { this.bangOpen = false; })
+          Column() {
+            Row() {
+              Column() {
+                Text('大爆炸')
+                  .fontSize(18)
+                  .fontColor(INK)
+                  .fontWeight(FontWeight.Medium)
+                Text('点按词语复制，随后拖入任意输入框')
+                  .fontSize(10)
+                  .fontColor(MUTED)
+                  .margin({ top: 4 })
+              }
+              .alignItems(HorizontalAlign.Start)
+              Blank()
+              Button('关闭')
+                .fontSize(10)
+                .fontColor(INK)
+                .height(28)
+                .backgroundColor('#FFFFFF14')
+                .onClick(() => { this.bangOpen = false; })
+            }
+            .width('100%')
+            Text(this.bangSource)
+              .fontSize(10)
+              .fontColor(FAINT)
+              .maxLines(2)
+              .textOverflow({ overflow: TextOverflow.Ellipsis })
+              .margin({ top: 10, bottom: 12 })
+            Flex({ wrap: FlexWrap.Wrap, justifyContent: FlexAlign.Start }) {
+              ForEach(this.bangWords, (word: string) => {
+                Text(word)
+                  .fontSize(13)
+                  .fontColor(INK)
+                  .padding({ left: 10, right: 10, top: 8, bottom: 8 })
+                  .margin({ right: 7, bottom: 7 })
+                  .borderRadius(9)
+                  .backgroundColor('#FFFFFF14')
+                  .border({ width: 1, color: LINE })
+                  .onClick(() => { void this.copyBangWord(word); })
+              }, (word: string) => word)
+            }
+            .width('100%')
+          }
+          .width(this.compact() ? '90%' : 460)
+          .padding(18)
+          .borderRadius(20)
+          .backgroundBlurStyle(BlurStyle.Thick)
+          .backgroundColor('#FCFBF8F2')
+          .border({ width: 1, color: '#FFFFFF38' })
           .hitTestBehavior(HitTestMode.Block)
         }
         .width('100%')
@@ -3411,6 +3789,13 @@ struct EntryView {
     .width('100%')
     .height('100%')
     .backgroundColor('#181B20')
+    .gesture(LongPressGesture({ duration: 650 })
+      .onAction(() => this.startTalk())
+      .onActionEnd(() => this.stopTalk())
+      .onActionCancel(() => this.stopTalk()))
+    .onTouch((event: TouchEvent) => {
+      this.handlePadGesture(event);
+    })
     .onAreaChange((_previous: Area, area: Area) => {
       if (typeof area.width !== 'number' || typeof area.height !== 'number') {
         return;

@@ -5,14 +5,23 @@ import preferences from '@ohos.data.preferences';
 import util from '@ohos.util';
 import {
   CrossDeviceApp,
+  CrossDeviceDiscoveredDevice,
+  CrossDeviceDiscoveryMessage,
   CrossDeviceFrameDecoder,
   CrossDeviceMessage,
+  CROSS_DEVICE_DISCOVERY_PORT,
+  CROSS_DEVICE_DISCOVERY_PROTOCOL,
+  CROSS_DEVICE_DISCOVERY_VERSION,
   CROSS_DEVICE_MAX_CHUNK_BYTES,
   CROSS_DEVICE_MAX_FRAME_BYTES,
   CROSS_DEVICE_PORT,
   ProtocolFrame,
+  decodeCrossDeviceDiscovery,
   encodeCrossDeviceBinary,
+  encodeCrossDeviceDiscovery,
   encodeCrossDeviceJson,
+  isCrossDeviceIPv4,
+  safeCrossDeviceDiscoveryName,
   safeCrossDeviceFileName
 } from './CrossDeviceProtocol';
 
@@ -27,6 +36,9 @@ export interface CrossDeviceSnapshot {
   receivedPath: string;
   receivedName: string;
   receivedId: string;
+  discoveryEnabled: boolean;
+  discoveryStatus: string;
+  discoveredDevices: CrossDeviceDiscoveredDevice[];
 }
 
 interface PendingAck {
@@ -60,6 +72,9 @@ const FILE_RECEIVE_TIMEOUT_MS = 30000;
 const PAIRING_TIMEOUT_MS = 15000;
 const MAX_PAIR_FAILURES = 5;
 const PAIR_RETRY_DELAY_MS = 30000;
+const DISCOVERY_RESPONSE_INTERVAL_MS = 1000;
+const DISCOVERY_DEVICE_LIMIT = 16;
+const DISCOVERY_SOURCE_LIMIT = 64;
 
 export class CrossDeviceService {
   private static service: CrossDeviceService = new CrossDeviceService();
@@ -89,6 +104,11 @@ export class CrossDeviceService {
   private requestSequence: number = 0;
   private outbound: Promise<void> = Promise.resolve();
   private transfer: Promise<void> = Promise.resolve();
+  private discoverySocket?: socket.UDPSocket;
+  private discoveryEnabled: boolean = false;
+  private discoveryStatus: string = '未开启';
+  private discoveredDevices: Map<string, CrossDeviceDiscoveredDevice> = new Map();
+  private discoveryResponses: Map<string, number> = new Map();
 
   static initialize(context: common.Context): void {
     CrossDeviceService.service.context = context;
@@ -107,7 +127,10 @@ export class CrossDeviceService {
       lastTransfer: service.lastTransfer,
       receivedPath: service.receivedPath,
       receivedName: service.receivedName,
-      receivedId: service.receivedId
+      receivedId: service.receivedId,
+      discoveryEnabled: service.discoveryEnabled,
+      discoveryStatus: service.discoveryStatus,
+      discoveredDevices: service.discoveredDeviceList()
     };
   }
 
@@ -166,6 +189,127 @@ export class CrossDeviceService {
     await fs.copyFile(sourcePath, uri);
     service.status = `已导出 ${expectedName}`;
     service.notify();
+  }
+
+  static async setDiscoveryEnabled(enabled: boolean): Promise<void> {
+    const service = CrossDeviceService.service;
+    if (!enabled) {
+      service.disableDiscovery();
+      return;
+    }
+    if (service.discoverySocket !== undefined) {
+      return;
+    }
+    const discovery = socket.constructUDPSocketInstance();
+    service.discoverySocket = discovery;
+    service.discoveryEnabled = true;
+    service.discoveryStatus = '正在开启局域网发现…';
+    service.notify();
+    discovery.on('message', (value: socket.SocketMessageInfo) => service.handleDiscoveryMessage(discovery, value));
+    discovery.on('error', () => {
+      if (service.discoverySocket !== discovery) {
+        return;
+      }
+      service.discoverySocket = undefined;
+      service.discoveryEnabled = false;
+      service.discoveryStatus = '局域网发现失败，可继续手动输入 IP';
+      service.notify();
+    });
+    try {
+      await discovery.bind({ address: '0.0.0.0', port: CROSS_DEVICE_DISCOVERY_PORT });
+    } catch (error) {
+      if (service.discoverySocket === discovery) {
+        service.discoverySocket = undefined;
+        service.discoveryEnabled = false;
+        service.discoveryStatus = '发现端口被占用，可继续手动输入 IP';
+        service.notify();
+      }
+      try {
+        await discovery.close();
+      } catch (closeError) {
+      }
+      throw new Error('无法开启局域网发现，请检查端口占用');
+    }
+    if (service.discoverySocket === discovery) {
+      service.discoveryStatus = '局域网发现已开启 · 等待手机伴端';
+      service.notify();
+    }
+  }
+
+  private disableDiscovery(): void {
+    const discovery = this.discoverySocket;
+    this.discoverySocket = undefined;
+    this.discoveryEnabled = false;
+    this.discoveryStatus = '未开启';
+    this.discoveredDevices.clear();
+    this.discoveryResponses.clear();
+    if (discovery !== undefined) {
+      try {
+        void discovery.close().catch(() => undefined);
+      } catch (error) {
+      }
+    }
+    this.notify();
+  }
+
+  private handleDiscoveryMessage(discovery: socket.UDPSocket, value: socket.SocketMessageInfo): void {
+    if (discovery !== this.discoverySocket || !this.discoveryEnabled) {
+      return;
+    }
+    const message = decodeCrossDeviceDiscovery(value.message);
+    if (message === undefined || message.type !== 'discover_request' || message.deviceKind !== 'phone') {
+      return;
+    }
+    const address = value.remoteInfo.address;
+    if (!isCrossDeviceIPv4(address) || value.remoteInfo.port < 1 || value.remoteInfo.port > 65535) {
+      return;
+    }
+    const now = Date.now();
+    const previous = this.discoveryResponses.get(address);
+    if (previous !== undefined && now - previous < DISCOVERY_RESPONSE_INTERVAL_MS) {
+      return;
+    }
+    if (!this.discoveryResponses.has(address) && this.discoveryResponses.size >= DISCOVERY_SOURCE_LIMIT) {
+      return;
+    }
+    this.discoveryResponses.set(address, now);
+    const name = safeCrossDeviceDiscoveryName(message.deviceName);
+    this.discoveredDevices.set(address, { address, name, tcpPort: CROSS_DEVICE_PORT, lastSeen: now });
+    if (this.discoveredDevices.size > DISCOVERY_DEVICE_LIMIT) {
+      let oldestAddress = '';
+      let oldestSeen = now;
+      this.discoveredDevices.forEach((device: CrossDeviceDiscoveredDevice, key: string) => {
+        if (device.lastSeen <= oldestSeen) {
+          oldestSeen = device.lastSeen;
+          oldestAddress = key;
+        }
+      });
+      if (oldestAddress.length > 0) {
+        this.discoveredDevices.delete(oldestAddress);
+      }
+    }
+    const response: CrossDeviceDiscoveryMessage = {
+      protocol: CROSS_DEVICE_DISCOVERY_PROTOCOL,
+      version: CROSS_DEVICE_DISCOVERY_VERSION,
+      type: 'discover_response',
+      requestId: message.requestId,
+      deviceKind: 'desktop',
+      deviceName: 'Revolution III',
+      tcpPort: CROSS_DEVICE_PORT
+    };
+    void discovery.send({
+      data: encodeCrossDeviceDiscovery(response),
+      address: { address, port: value.remoteInfo.port }
+    }).catch(() => undefined);
+    this.notify();
+  }
+
+  private discoveredDeviceList(): CrossDeviceDiscoveredDevice[] {
+    return Array.from(this.discoveredDevices.values())
+      .sort((left: CrossDeviceDiscoveredDevice, right: CrossDeviceDiscoveredDevice): number => {
+        return right.lastSeen - left.lastSeen;
+      })
+      .slice(0, DISCOVERY_DEVICE_LIMIT);
   }
 
   private start(): void {

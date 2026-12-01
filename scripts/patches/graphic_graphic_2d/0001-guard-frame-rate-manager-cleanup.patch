@@ -1,6 +1,6 @@
-diff --git a/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp b/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
---- a/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
-+++ b/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service/core/pipeline/rs_render_service_connection.cpp
 @@ -163,7 +163,10 @@ void RSRenderServiceConnection::CleanAll(bool toDelete) noexcept
      mainThread_->ScheduleTask(
          [this]() {

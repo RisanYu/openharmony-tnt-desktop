@@ -1,6 +1,10 @@
 import util from '@ohos.util';
 
 export const CROSS_DEVICE_PORT = 18081;
+export const CROSS_DEVICE_DISCOVERY_PORT = 18082;
+export const CROSS_DEVICE_DISCOVERY_PROTOCOL = 'revolution-tnt';
+export const CROSS_DEVICE_DISCOVERY_VERSION = 1;
+export const CROSS_DEVICE_DISCOVERY_MAX_BYTES = 1024;
 export const CROSS_DEVICE_MAX_FRAME_BYTES = 64 * 1024 * 1024;
 export const CROSS_DEVICE_MAX_CONTROL_BYTES = 256 * 1024;
 export const CROSS_DEVICE_MAX_CHUNK_BYTES = 1024 * 1024;
@@ -29,6 +33,23 @@ export interface CrossDeviceMessage {
   fileSize?: number;
   savedPath?: string;
   stage?: 'file_begin' | 'file_end';
+}
+
+export interface CrossDeviceDiscoveryMessage {
+  protocol: string;
+  version: number;
+  type: 'discover_request' | 'discover_response';
+  requestId: string;
+  deviceKind: 'desktop' | 'phone';
+  deviceName: string;
+  tcpPort?: number;
+}
+
+export interface CrossDeviceDiscoveredDevice {
+  address: string;
+  name: string;
+  tcpPort: number;
+  lastSeen: number;
 }
 
 export interface ProtocolFrame {
@@ -124,6 +145,52 @@ export function encodeCrossDeviceBinary(data: ArrayBuffer): ArrayBuffer {
   new DataView(output.buffer).setUint32(1, bytes.length, false);
   output.set(bytes, 5);
   return output.buffer;
+}
+
+export function encodeCrossDeviceDiscovery(message: CrossDeviceDiscoveryMessage): ArrayBuffer {
+  const bytes = new util.TextEncoder('utf-8').encode(JSON.stringify(message));
+  if (bytes.length > CROSS_DEVICE_DISCOVERY_MAX_BYTES) {
+    throw new Error('无线 TNT 发现数据超过大小限制');
+  }
+  return bytes.buffer as ArrayBuffer;
+}
+
+export function decodeCrossDeviceDiscovery(data: ArrayBuffer): CrossDeviceDiscoveryMessage | undefined {
+  if (data.byteLength === 0 || data.byteLength > CROSS_DEVICE_DISCOVERY_MAX_BYTES) {
+    return undefined;
+  }
+  try {
+    const text = util.TextDecoder.create('utf-8', { ignoreBOM: true }).decode(new Uint8Array(data));
+    const message = JSON.parse(text) as CrossDeviceDiscoveryMessage;
+    if (message === null || typeof message !== 'object' ||
+      message.protocol !== CROSS_DEVICE_DISCOVERY_PROTOCOL || message.version !== CROSS_DEVICE_DISCOVERY_VERSION ||
+      (message.type !== 'discover_request' && message.type !== 'discover_response') ||
+      typeof message.requestId !== 'string' || message.requestId.length === 0 || message.requestId.length > 64 ||
+      /\s/.test(message.requestId) || (message.deviceKind !== 'desktop' && message.deviceKind !== 'phone') ||
+      typeof message.deviceName !== 'string' || message.deviceName.length === 0 || message.deviceName.length > 80 ||
+      /[\u0000-\u001f\u007f]/.test(message.deviceName)) {
+      return undefined;
+    }
+    if (message.tcpPort !== undefined &&
+      (!Number.isInteger(message.tcpPort) || message.tcpPort < 1 || message.tcpPort > 65535)) {
+      return undefined;
+    }
+    return message;
+  } catch (error) {
+    return undefined;
+  }
+}
+
+export function isCrossDeviceIPv4(address: string): boolean {
+  const parts = address.split('.');
+  return parts.length === 4 && parts.every((part: string): boolean => {
+    return /^\d{1,3}$/.test(part) && Number(part) <= 255;
+  });
+}
+
+export function safeCrossDeviceDiscoveryName(name: string): string {
+  const cleaned = name.replace(/[\u0000-\u001f\u007f]/g, '_').trim().slice(0, 80);
+  return cleaned.length > 0 ? cleaned : 'Revolution 设备';
 }
 
 export function safeCrossDeviceFileName(name: string): string {
