@@ -1,0 +1,38 @@
+diff --git a/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c b/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
+--- a/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
++++ b/third_party/mesa3d/src/egl/drivers/dri2/platform_ohos.c
+@@ -867,23 +867,16 @@ ohos_add_configs_for_visuals(_EGLDisplay *disp)
+         int rgba_shifts[4];
+         unsigned int rgba_sizes[4];
+     } visuals[] = {
++        {PIXEL_FMT_BGRA_8888, {16, 8, 0, 24}, {8, 8, 8, 8}},
+         {PIXEL_FMT_RGBA_8888, {0, 8, 16, 24}, {8, 8, 8, 8}},
+         {PIXEL_FMT_RGBX_8888, {0, 8, 16, -1}, {8, 8, 8, 0}},
+         {PIXEL_FMT_RGB_565, {11, 5, 0, -1}, {5, 6, 5, 0}},
+-        /* This must be after PIXEL_FMT_RGBA_8888, we only keep BGRA
+-         * visual if it turns out RGBA visual is not available.
+-         */
+-        {PIXEL_FMT_BGRA_8888, {16, 8, 0, 24}, {8, 8, 8, 8}},
+     };
+ 
+     unsigned int format_count[ARRAY_SIZE(visuals)] = {0};
+     int config_count = 0;
+ 
+-    bool has_rgba = false;
+     for (int i = 0; i < ARRAY_SIZE(visuals); i++) {
+-        if (visuals[i].format == PIXEL_FMT_BGRA_8888 && has_rgba) {
+-            continue;
+-        }
+         for (int j = 0; dri2_dpy->driver_configs[j]; j++) {
+             const EGLint surface_type = EGL_WINDOW_BIT | EGL_PBUFFER_BIT;
+ 
+@@ -901,9 +894,6 @@ ohos_add_configs_for_visuals(_EGLDisplay *disp)
+                 format_count[i]++;
+             }
+         }
+-        if (visuals[i].format == PIXEL_FMT_RGBA_8888 && format_count[i]) {
+-            has_rgba = true;
+-        }
+     }
+ 
+     for (int i = 0; i < ARRAY_SIZE(format_count); i++) {

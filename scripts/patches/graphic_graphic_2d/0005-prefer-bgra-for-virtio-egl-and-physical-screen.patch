@@ -1,0 +1,22 @@
+diff --git a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/backend/rs_surface_ohos_gl.cpp b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/backend/rs_surface_ohos_gl.cpp
+--- a/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/backend/rs_surface_ohos_gl.cpp
++++ b/foundation/graphic/graphic_2d/rosen/modules/render_service_base/src/platform/ohos/backend/rs_surface_ohos_gl.cpp
+@@ -56,6 +56,9 @@ std::unique_ptr<RSSurfaceFrame> RSSurfaceOhosGl::RequestFrame(int32_t width, int
+         return nullptr;
+     }
+     context->SetColorSpace(colorSpace_);
++    if (pixelFormat_ == GRAPHIC_PIXEL_FMT_RGBA_8888) {
++        pixelFormat_ = GRAPHIC_PIXEL_FMT_BGRA_8888;
++    }
+     context->SetPixelFormat(pixelFormat_);
+     if (mWindow == nullptr) {
+         mWindow = CreateNativeWindowFromSurface(&producer_);
+@@ -75,7 +78,7 @@ std::unique_ptr<RSSurfaceFrame> RSSurfaceOhosGl::RequestFrame(int32_t width, int
+     if (RSSystemProperties::GetAFBCEnabled()) {
+         int32_t format = 0;
+         NativeWindowHandleOpt(mWindow, GET_FORMAT, &format);
+-        if (format == GRAPHIC_PIXEL_FMT_RGBA_8888 && useAFBC) {
++        if (format == GRAPHIC_PIXEL_FMT_BGRA_8888 && useAFBC) {
+             bufferUsage_ =
+                 (BUFFER_USAGE_HW_RENDER | BUFFER_USAGE_HW_TEXTURE | BUFFER_USAGE_HW_COMPOSER | BUFFER_USAGE_MEM_DMA);
+         }
