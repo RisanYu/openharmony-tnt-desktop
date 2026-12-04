@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK_ROOT="${WORK_ROOT:-$ROOT/.work}"
-PROJECT="$ROOT/desktop/standalone-launcher"
+PROJECT="${PROJECT:-$ROOT/desktop/standalone-launcher}"
 BUILD_DIR="$WORK_ROOT/revolution3-launcher"
 LOG_DIR="$WORK_ROOT/../logs"
 SDK_ROOT="$WORK_ROOT/hvigor-sdk"

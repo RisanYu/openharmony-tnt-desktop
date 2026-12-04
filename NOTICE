@@ -15,16 +15,25 @@ Licensed under the Apache License, Version 2.0.
 Revolution III is a standalone OpenHarmony launcher implementation installed as a
 ServiceExtension HAP. A legacy pad launcher overlay is retained only for reference.
 
-The launcher displays the publicly indexed Smartisan brand mark and a desktop
-wallpaper extracted from Smartisan R2 to identify the requested TNT compatibility
-theme. These materials remain the property of their respective rights holders and
-do not imply endorsement. They are included here for the user's local research.
+The launcher displays the publicly indexed Smartisan brand mark and the Smartisan
+TNT desktop wallpaper (forest-and-lake aerial, the first entry of TNT's built-in
+wallpaper picker as shipped on the R1 TNT beta). The image file was obtained from
+the public Smartisan R2 wallpaper collection, where the same TNT built-in artwork
+is redistributed. These materials remain the property of their respective rights
+holders and do not imply endorsement. They are included here for the user's local
+research.
 Brand mark source:
 http://pic2.pedaily.cn/newseed/project/201611/20161122130423856.gif
-Wallpaper source: https://ceshidao.com/smartisan-r2-wallpapers/
+Wallpaper file source: https://ceshidao.com/smartisan-r2-wallpapers/
+TNT built-in wallpaper reference: https://www.ifanr.com/1089160 (TNT 系统内建壁纸 picker)
 
 This repository does not contain TNT OS or Smartisan OS applications, proprietary
-Smartisan firmware, fonts, private UI image sets, Android runtimes, or other private
-binary payloads. Only the public brand mark and extracted wallpaper identified above
-are included from Smartisan; separately licensed Intel and Broadcom Wi-Fi firmware is
-listed under desktop/x86-overlay/firmware with its upstream notices.
+Smartisan firmware, Android runtimes, or other private binary payloads. It does
+include, for the user's local research and non-commercial compatibility work:
+the public brand mark and wallpaper identified above, the SmartisanSans-Regular
+system font, R1/TNT-derived desktop icons and boot artwork, and the TNT built-in
+wallpaper picker images. These assets remain the property of Smartisan Technology
+(Beijing) Co., Ltd. or their respective rights holders, are not licensed for
+redistribution, and do not imply endorsement. Redistributors should remove or
+replace them. Separately licensed Intel and Broadcom Wi-Fi firmware is listed
+under desktop/x86-overlay/firmware with its upstream notices.

@@ -1,9 +1,21 @@
 import common from '@ohos.app.ability.common';
+import StartOptions from '@ohos.app.ability.StartOptions';
 import launcherBundleManager from '@ohos.bundle.launcherBundleManager';
 import util from '@ohos.util';
+import hilog from '@ohos.hilog';
 import { BusinessError } from '@ohos.base';
 
 const CURRENT_USER_ID = -2;
+// AbilityConstant.WindowMode.WINDOW_MODE_FLOATING: TNT 2.0 opens phone apps
+// as freeform windows instead of taking over the whole screen.
+const WINDOW_MODE_FLOATING = 102;
+
+export interface FloatingWindowBounds {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
 
 export interface AppDescriptor {
   appId: string;
@@ -24,6 +36,7 @@ export class DesktopServices {
 
   static async listApps(): Promise<AppDescriptor[]> {
     const infos = await launcherBundleManager.getAllLauncherAbilityInfo(CURRENT_USER_ID);
+    hilog.info(0x0000, 'DuoDesktop', 'listApps raw infos=%{public}d', infos.length);
     const result: AppDescriptor[] = [];
     for (let index = 0; index < infos.length; index++) {
       const info = infos[index];
@@ -45,18 +58,41 @@ export class DesktopServices {
         iconId: info.iconId
       });
     }
+    hilog.info(0x0000, 'DuoDesktop', 'listApps kept=%{public}d', result.length);
+    for (let index = 0; index < result.length && index < 6; index++) {
+      hilog.info(0x0000, 'DuoDesktop', 'app %{public}d %{public}s/%{public}s label=%{public}s',
+        index, result[index].bundleName, result[index].abilityName, result[index].name);
+    }
     return result;
   }
 
-  static async launch(bundleName: string, abilityName: string, moduleName: string): Promise<void> {
+  static async launch(bundleName: string, abilityName: string, moduleName: string,
+    bounds?: FloatingWindowBounds): Promise<void> {
     if (DesktopServices.context === undefined) {
       throw new Error('Launcher context unavailable');
     }
-    await DesktopServices.context.startAbility({
+    const want = {
       bundleName: bundleName,
       abilityName: abilityName,
       moduleName: moduleName
-    });
+    };
+    if (bounds !== undefined) {
+      const options: StartOptions = {
+        windowMode: WINDOW_MODE_FLOATING,
+        windowLeft: Math.round(bounds.left),
+        windowTop: Math.round(bounds.top),
+        windowWidth: Math.round(bounds.width),
+        windowHeight: Math.round(bounds.height)
+      };
+      try {
+        await DesktopServices.context.startAbility(want, options);
+        return;
+      } catch (error) {
+        hilog.warn(0x0000, 'DuoDesktop', 'floating launch rejected code=%{public}d, fallback to default window',
+          (error as BusinessError).code || 0);
+      }
+    }
+    await DesktopServices.context.startAbility(want);
   }
 
   static async loadIcon(iconId: number, bundleName: string, moduleName: string): Promise<string> {

@@ -2,11 +2,11 @@
 
 Revolution III is an independently implemented TNT-style desktop launcher for OpenHarmony 4.1 Release. It targets Intel x86_64 systems through the upstream `adl` product and the HiHope DAYU200/RK3568 ARM64 board. An experimental compatibility overlay is included for the Dell XPS 13 9343 with an Intel Core i7-5500U (Broadwell).
 
-This is a local research project, not an official Smartisan or OpenHarmony product. It does not contain Smartisan OS code, Android applications, Android runtimes, or firmware. The supplied Smartisan mark and R2 wallpaper remain the property of their rights holders and are included for local research; see [NOTICE](NOTICE) for attribution and limitations.
+This is a local research project, not an official Smartisan or OpenHarmony product. It does not contain Smartisan OS code, Android applications, Android runtimes, or firmware. The supplied Smartisan mark and TNT built-in wallpaper remain the property of their rights holders and are included for local research; see [NOTICE](NOTICE) for attribution and limitations.
 
 ## Implemented
 
-- TNT-style desktop layout with a bottom dock, application grid, search, and the supplied Smartisan mark and R2 wallpaper.
+- TNT-style desktop layout with a bottom dock, application grid, search, and the supplied Smartisan mark and TNT built-in wallpaper.
 - Application enumeration and launching through OpenHarmony's launcher service.
 - A One Step-style foreground scheduler backed by native mission APIs: restore real tasks, close tasks, show lock/background state, and open a mission-backed recent-task list.
 - A native flash-note capsule with capture, editing, completion, importance marking, deletion, filtering, and preferences-backed persistence.
